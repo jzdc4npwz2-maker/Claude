@@ -7,7 +7,8 @@ import words from "../../../audio/livro/words.json";
 import { Puppet, Expr, Look } from "../medieval/Puppet";
 import { buildCards, Captions, useCaptionFont, Word } from "../medieval/Legenda";
 import { CAST, Card, Parchment, Scribble, W, H } from "../medieval/art";
-import { Field, Void, Book, Bag, Sparkles, Dagger, Wolf, Fire, MeatStick, Icon, Panel, Bar, KNIGHT } from "./art";
+import { Book, Bag, Sparkles, Dagger, Fire, MeatStick, Icon, Panel, Bar, KNIGHT, KNIGHT2 } from "./art";
+import { FieldRich as Field, FurWolf as Wolf, Funeral } from "./world";
 
 export const FPS = 30;
 export const LIVRO_FRAMES = 1854;
@@ -39,14 +40,24 @@ const walkPose = (t: number) => { const k = Math.sin(t * 9); return { legL: 14 *
 
 const SHOTS: Shot[] = [
   // 1 "André morreu." — the white place between worlds
-  { a: 0, push: [540, 960, 0.05], C: ({ f, t }) => (<><Void t={t} /><Lying f={f} x={540 + 400} y={1050} s={0.85} closed /></>) },
+  { a: 0, push: [540, 1150, 0.05], C: ({ f, t }) => (<><Funeral t={t}>
+    <defs><clipPath id="coffinIn"><path d="M-400 -300 L-440 -70 L-370 40 H370 L440 -70 L400 -300z" /></clipPath></defs>
+    <g clipPath="url(#coffinIn)">
+      <ellipse cx={0} cy={-250} rx={210} ry={70} fill="#ffffff" stroke="#d8c8d8" strokeWidth={4} />
+      <Pup f={f} x={0} y={330} s={0.68} e="neutro" closed pose={{ bob: 0, armL: [2, 0], armR: [2, 0] }} />
+      <path d="M-360 0 q360 -40 720 0 L700 200 H-700z" fill="#e9dff0" stroke="#cdbfd6" strokeWidth={4} />
+      <path d="M-360 0 q360 -40 720 0" stroke="#c9a24a" strokeWidth={8} fill="none" />
+      <ellipse cx={-34} cy={-20} rx={30} ry={24} fill={CAST.andre.skin} stroke="#c8936c" strokeWidth={3} />
+      <ellipse cx={34} cy={-14} rx={30} ry={24} fill={CAST.andre.skin} stroke="#c8936c" strokeWidth={3} />
+      <g transform="translate(0,-10)"><path d="M0 -30 q-14 -24 6 -28 q20 0 6 28 l-2 30" fill="none" stroke="#3e7a32" strokeWidth={4} /><circle cx={0} cy={-46} r={14} fill="#f8f6f0" /></g>
+    </g></Funeral></>) },
   // 2 "E acordou num campo..." — eyes open in the grass
   { a: 1.76, flash: true, push: [480, 1200, 0.05], C: ({ f, t }) => (<><Field horizon={1000} blur={5} />
     <Lying f={f} x={1010} y={1380} s={0.95} e={t < 0.25 ? "neutro" : "susto"} closed={t < 0.25} /></>) },
   // 3 "...na época dos cavaleiros." — knights on the hill
   { a: 2.91, push: [540, 1100, 0.03], C: ({ f, t }) => (<><Field horizon={1250} />
     {[[300, 0], [640, 1]].map(([x, i]) => (
-      <Pup key={x} look={KNIGHT} f={f} x={x + t * 30} y={1380 + i * 30} s={0.42} e="fechado" seed={i + 4} pose={walkPose(t + i)}
+      <Pup key={x} look={i ? KNIGHT2 : KNIGHT} f={f} x={x + t * 30} y={1380 + i * 30} s={0.42} e="fechado" seed={i + 4} pose={walkPose(t + i)}
         prop={<g><path d="M0 40 v-420" stroke="#6a4428" strokeWidth={14} /><path d="M0 -380 h120 l-30 40 l30 40 h-120z" fill={i ? "#2f5a9a" : "#9a2f2f"} /></g>} />))}</>) },
   // 4 "Do lado dele, um livro."
   { a: 4.62, push: [540, 1000, 0.05], C: ({ t }) => (<><Field horizon={700} blur={8} castle={false} />
@@ -59,7 +70,7 @@ const SHOTS: Shot[] = [
   { a: 8.45, push: [540, 1100, 0.03], C: ({ f }) => (<><Field horizon={1200} blur={4} />
     {[["camponesB", 200, "3"], ["camponesA", 540, "7"], ["camponesC", 880, "1"]].map(([k, x, n], i) => (
       <Pup key={k as string} k={k as string} f={f} x={x as number} y={1880 + (i % 2) * 30} s={0.9} e="feliz" seed={i + 2} flip={i === 2}
-        pose={{ armR: [70, 40] }} prop={<g transform="translate(0,-20)"><Book x={0} y={0} s={0.28} num={n as string} glow={0.8 + 0.2 * Math.sin(f / 5 + i)} /></g>} />))}</>) },
+        pose={{ armR: [38, 62] }} prop={<g transform="translate(0,-20)"><Book x={0} y={0} s={0.28} num={n as string} glow={0.8 + 0.2 * Math.sin(f / 5 + i)} /></g>} />))}</>) },
   // 7 "Com um número de um a dez."
   { a: 11.38, C: ({ t }) => (<><rect width={W} height={H} fill="#0e252c" /><Card pop={pop(t)}>
     {Array.from({ length: 10 }, (_, i) => {
@@ -199,7 +210,7 @@ const SHOTS: Shot[] = [
   // 31 "E dormiu."
   { a: 56.49, push: [540, 1200, 0.04], C: ({ f, t }) => (<><Field horizon={1150} night={1} />
     <Fire x={820} y={1640} s={0.75} t={t} lit={0.7} />
-    <Lying f={f} x={620} y={1640} s={0.5} closed />
+    <Lying f={f} x={720} y={1720} s={0.62} closed />
     <Night o={0.3} warm={[820, 1500, 520]} /></>) },
   // 32 "Amanhã... começa o primeiro dia de verdade." — the night sky over the field, the castle far
   { a: 57.64, push: [540, 800, 0.05], C: ({ t }) => (<><Field horizon={1350} night={1} />

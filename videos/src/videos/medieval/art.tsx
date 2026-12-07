@@ -10,13 +10,13 @@ export const W = 1080, H = 1920;
 // ---------------------------------------------------------------- cast (original characters)
 const SK = "#f1c29a";
 export const CAST: Record<string, Look> = {
-  andre: { skin: SK, hair: "#2a201a", hairStyle: "topete", shirt: "#8d9099", pants: "#3b4560", shoes: "#ecebe6", hoodie: true },
+  andre: { skin: SK, hair: "#2a201a", hairStyle: "topete", shirt: "#8d9099", pants: "#3b4560", shoes: "#ecebe6", hoodie: true, folds: true, logo: "#d9573a", sneaker: "#d9573a" },
   juiz: { skin: "#eab48c", hair: "#cfc8bc", hairStyle: "careca", shirt: "#e9e2cf", pants: "#6e2020", shoes: "#2a1e1a", coat: "#8e2a2a", robe: "#7e2424", hat: "toque", hatColor: "#2a2226", beard: "barba" },
   carrasco: { skin: "#e2a882", hair: "#2a1e18", hairStyle: "curto", shirt: "#3a3236", pants: "#2e2a2c", shoes: "#241c18", hat: "carrasco", hatColor: "#1f1b1e", belt: "#5a3a26" },
   advogado: { skin: "#f0c4a0", hair: "#6a4a30", hairStyle: "curto", shirt: "#ece6d8", pants: "#2c2a33", shoes: "#221c1c", coat: "#33303c", robe: "#2e2b36", hat: "coifa", hatColor: "#2a2630" },
-  camponesA: { skin: "#f3c9a4", hair: "#8a5a3a", hairStyle: "coque", shirt: "#9c5a3c", pants: "#6e4a34", shoes: "#3a2a22", apron: "#e9dfc8", hat: "lenco", hatColor: "#e4dccb", robe: "#8a4e36" },
-  camponesB: { skin: "#d9a07a", hair: "#3a2a1e", hairStyle: "curto", shirt: "#6f7d4e", pants: "#5a4a3a", shoes: "#3a2a22", hat: "chaperon", hatColor: "#7c5a3a", belt: "#4a3020", beard: "barba" },
-  camponesC: { skin: "#f4cfa8", hair: "#c4782e", hairStyle: "topete", shirt: "#5c6e8a", pants: "#5d5040", shoes: "#4a3426", belt: "#6b4a2e" },
+  camponesA: { skin: "#f3c9a4", hair: "#8a5a3a", hairStyle: "coque", shirt: "#9c5a3c", pants: "#6e4a34", shoes: "#3a2a22", apron: "#e9dfc8", hat: "lenco", hatColor: "#e4dccb", robe: "#8a4e36", folds: true, patch: "#c9a46a" },
+  camponesB: { skin: "#d9a07a", hair: "#3a2a1e", hairStyle: "curto", shirt: "#6f7d4e", pants: "#5a4a3a", shoes: "#3a2a22", hat: "chaperon", hatColor: "#7c5a3a", belt: "#4a3020", beard: "barba", folds: true, pouch: "#8a5a32", patch: "#a8844e" },
+  camponesC: { skin: "#f4cfa8", hair: "#c4782e", hairStyle: "topete", shirt: "#5c6e8a", pants: "#5d5040", shoes: "#4a3426", belt: "#6b4a2e", folds: true, cape: "#7a3a2e", pouch: "#6b4a2e" },
   camponesD: { skin: "#eab48c", hair: "#5a3a24", hairStyle: "longo", shirt: "#7a5a7e", pants: "#5c4256", shoes: "#3a2a26", robe: "#6e4e72", hat: "lenco", hatColor: "#cfc3a8" },
   camponesE: { skin: "#e8b48e", hair: "#4a3020", hairStyle: "curto", shirt: "#a8844e", pants: "#5a4a3c", shoes: "#3c2c22", hat: "chaperon", hatColor: "#4f6a52", beard: "bigode", belt: "#3c2c22" },
 };

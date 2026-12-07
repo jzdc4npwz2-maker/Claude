@@ -9,6 +9,7 @@ export type Hair = "curto" | "coque" | "careca" | "longo" | "topete";
 export type Look = {
   skin: string; hair: string; hairStyle: Hair; shirt: string; pants: string; shoes: string;
   coat?: string; vest?: string; apron?: string; hat?: Hat; hatColor?: string; beard?: "none" | "bigode" | "barba"; belt?: string; hoodie?: boolean; robe?: string;
+  folds?: boolean; logo?: string; pouch?: string; cape?: string; mail?: boolean; plume?: string; tabard?: string; sneaker?: string; patch?: string;
 };
 export type Pose = {
   armL?: [number, number]; armR?: [number, number]; // [shoulder deg, elbow deg] (0 = hanging; + = forward/up toward screen side)
@@ -129,9 +130,14 @@ export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: bo
   return (
     <g transform={`translate(${x},${y + bob}) scale(${flip ? -scale : scale},${scale}) rotate(${lean})`}>
       <ellipse cx={0} cy={6} rx={110} ry={16} fill="#000" opacity={0.18} />
+      {l.cape && <path d="M-120 -720 q-40 300 -80 690 h400 q-40 -390 -80 -690z" fill={l.cape} stroke={line(l.cape)} strokeWidth={SW} />}
+      {l.cape && <path d="M110 -720 q40 300 90 690 h-70 q-20 -390 -60 -690z" fill={tone(l.cape, -0.15)} />}
       {/* legs */}
       <g transform="translate(-40,-400)"><Leg ang={legL} pants={l.pants} shoes={l.shoes} side={-1} /></g>
       <g transform="translate(40,-400)"><Leg ang={legR} pants={l.pants} shoes={l.shoes} side={1} /></g>
+      {l.sneaker && [-40, 40].map((sx) => <g key={sx} transform={`translate(${sx},-400)`}><g transform={`rotate(${sx < 0 ? legL : legR}) translate(${sx < 0 ? -4 : 4},0)`}>
+        <path d="M-40 356 q40 -14 80 0" stroke={l.sneaker} strokeWidth={7} fill="none" strokeLinecap="round" />
+        <path d="M-14 322 l10 14 M4 320 l10 14" stroke="#9aa0a8" strokeWidth={3} /></g></g>)}
       {/* hips: one pants piece bridging torso and both legs, so the legs never look detached */}
       <path d="M-84 -440 h168 l2 70 q0 24 -24 26 h-124 q-24 -2 -24 -26z" fill={l.pants} stroke={line(l.pants)} strokeWidth={SW} />
       <path d="M0 -400 v52" stroke={line(l.pants)} strokeWidth={SW} strokeLinecap="round" />
@@ -146,11 +152,24 @@ export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: bo
       {l.coat && <path d="M-104 -712 q0 -18 22 -20 h40 l26 330 h-66 q-18 0 -18 -16z M104 -712 q0 -18 -22 -20 h-40 l-26 330 h66 q18 0 18 -16z" fill={l.coat} stroke={line(l.coat)} strokeWidth={SW} />}
       {l.apron && <path d="M-70 -640 h140 l8 300 q0 12 -12 12 h-132 q-12 0 -12 -12z" fill={l.apron} stroke={line(l.apron)} strokeWidth={SW} />}
       <path d="M58 -728 q24 0 24 20 l-12 296 q0 14 -14 14 h-26 l14 -320z" fill={tone(l.coat ?? l.shirt, -0.13)} opacity={0.75} />
+      {l.mail && <g opacity={0.55}>{Array.from({ length: 9 }, (_, r) => <path key={r} d={`M-92 ${-700 + r * 34} ` + Array.from({ length: 9 }, () => "q10 14 20 0").join(" ")} fill="none" stroke={tone(l.shirt, -0.3)} strokeWidth={2.5} />)}</g>}
+      {l.tabard && <g><path d="M-62 -716 h124 l10 330 l-72 40 l-72 -40z" fill={l.tabard} stroke={line(l.tabard)} strokeWidth={SW} />
+        <path d="M0 -660 v170 M-44 -600 h88" stroke="#e8c45a" strokeWidth={16} strokeLinecap="round" /></g>}
+      {l.folds && <g stroke={tone(l.coat ?? l.shirt, -0.2)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.7}>
+        <path d="M-70 -560 q14 30 4 60 M60 -600 q-12 26 -2 50 M-40 -470 q20 10 34 2" /></g>}
+      {l.logo && <g transform="translate(-40,-630)"><circle r={30} fill={l.logo} stroke={line(l.logo)} strokeWidth={2.5} />
+        <path d="M0 -16 l5 11 l12 1 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -1z" fill="#fff" opacity={0.9} /></g>}
+      {l.patch && <g><rect x={30} y={-540} width={44} height={40} rx={4} fill={l.patch} stroke={line(l.patch)} strokeWidth={2.5} transform="rotate(8 52 -520)" />
+        <path d="M36 -534 l6 6 M46 -536 l6 6 M56 -538 l6 6" stroke={line(l.patch)} strokeWidth={2} /></g>}
       {l.hoodie && <g>
         <path d="M-60 -400 h120 l10 -100 h-140z" fill={tone(l.shirt, -0.06)} stroke={line(l.shirt)} strokeWidth={SW} />
         <path d="M-90 -742 q90 50 180 0 q10 22 -6 38 q-84 34 -168 0 q-16 -16 -6 -38z" fill={tone(l.shirt, -0.1)} stroke={line(l.shirt)} strokeWidth={SW} />
         <path d="M-18 -706 v70 M18 -706 v70" stroke="#e8e6e0" strokeWidth={5} strokeLinecap="round" /></g>}
       {l.belt && <rect x={-96} y={-440} width={192} height={22} rx={4} fill={l.belt} stroke={line(l.belt)} strokeWidth={SW} />}
+      {l.pouch && <g transform="translate(-74,-418)"><path d="M-26 0 h52 v40 q0 20 -26 22 q-26 -2 -26 -22z" fill={l.pouch} stroke={line(l.pouch)} strokeWidth={SW} />
+        <path d="M-26 8 q26 16 52 0" stroke={line(l.pouch)} strokeWidth={2.5} fill="none" /></g>}
+      {l.folds && <g stroke={tone(l.pants, -0.22)} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.7}>
+        <path d="M-56 -250 q14 8 28 0 M30 -230 q14 8 28 0" /></g>}
       {/* neck + head */}
       <g transform={`translate(0,-830) rotate(${head})`}>
         <rect x={-24} y={60} width={48} height={50} fill={tone(l.skin, -0.12)} />
@@ -164,6 +183,8 @@ export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: bo
         <g transform="translate(0,8)"><Face e={expr} skin={l.skin} blink={blink} /></g>
         {(!l.hat || l.hat === "none" || l.hat === "lenco") && <HairFront l={l} />}
         {l.hat !== "carrasco" && <g transform="translate(0,-8)"><HatShape l={l} /></g>}
+        {l.plume && <path d="M10 -120 q-10 -80 50 -110 q-10 40 20 60 q-40 0 -50 50z" fill={l.plume} stroke={line(l.plume)} strokeWidth={SW} />}
+        {l.hairStyle === "topete" && (!l.hat || l.hat === "none") && <path d="M-40 -70 q20 -12 36 2 M10 -76 q22 -10 40 6" stroke={tone(l.hair, 0.25)} strokeWidth={5} fill="none" strokeLinecap="round" />}
         {l.hat === "carrasco" && <g>
           <path fillRule="evenodd" d="M-96 112 q-14 -200 96 -230 q110 30 96 230 q-96 22 -192 0z M-60 -12 q60 -14 120 0 q4 14 0 30 q-60 10 -120 0 q-4 -16 0 -30z"
             fill={l.hatColor ?? "#1d1a1c"} stroke={line(l.hatColor ?? "#3a3438")} strokeWidth={SW} />

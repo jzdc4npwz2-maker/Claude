@@ -4,7 +4,8 @@ import { Look, tone } from "../medieval/Puppet";
 import { P, Shade, line, W, H } from "../medieval/art";
 
 const SW = 3.2;
-export const KNIGHT: Look = { skin: "#eab48c", hair: "#3a2a1e", hairStyle: "curto", shirt: "#a8b0b8", pants: "#7c848c", shoes: "#4a4e54", coat: "#9a2f2f", hat: "capacete", hatColor: "#9aa2aa", belt: "#5a3a26" };
+export const KNIGHT: Look = { skin: "#eab48c", hair: "#3a2a1e", hairStyle: "curto", shirt: "#a8b0b8", pants: "#7c848c", shoes: "#4a4e54", hat: "capacete", hatColor: "#9aa2aa", belt: "#5a3a26", mail: true, tabard: "#9a2f2f", plume: "#c0392b", cape: "#5a2030" };
+export const KNIGHT2: Look = { ...KNIGHT, tabard: "#2f5a9a", plume: "#e8c45a", cape: "#22385e", beard: "barba", hair: "#7a5a3a" };
 
 // ---------------------------------------------------------------- the field: rolling hills, a castle far away, day or night
 export const Field: React.FC<{ night?: number; horizon?: number; blur?: number; castle?: boolean }> = ({ night = 0, horizon = 1150, blur = 0, castle = true }) => {
