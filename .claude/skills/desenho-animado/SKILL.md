@@ -7,6 +7,8 @@ description: Faz um short vertical de ~15-70 s contando uma história no estilo 
 
 Exemplos prontos:
 - **A Torre de Pisa** (`templates/pisa/`, composição `PisaShort`, 1080x1920, 30 fps): 12,6 s na voz do narrador, 6 cenas.
+- **Personagem "André 2.0"** (`templates/andre-2.0/`): o boneco vetorial chapado aprovado, o **padrão para todo vídeo novo**,
+  mais a legenda palavra a palavra. Leia `templates/andre-2.0/README.md` e `canal/estudo/motor.md` antes de começar.
 - **A ponte** (`templates/bridge/`, composição `BridgeShort`): 67 s, o primeiro exemplo do estilo.
 - Estudo do estilo: `references/` (STYLE_BIBLE.md, reports/*.md, frames/, sheets/).
 
