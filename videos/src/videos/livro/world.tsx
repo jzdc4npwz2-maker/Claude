@@ -95,16 +95,27 @@ export const FurWolf: React.FC<{ x: number; y: number; s?: number; dagger?: bool
 };
 
 // ---------------------------------------------------------------- scenery pieces
-const Pine: React.FC<{ x: number; y: number; s: number; c: string }> = ({ x, y, s, c }) => (
-  <g transform={`translate(${x},${y}) scale(${s})`}>
-    <rect x={-10} y={-40} width={20} height={44} fill={tone(c, -0.45)} />
-    {[0, 1, 2].map((i) => <g key={i}>
-      <P d={`M${-84 + i * 14} ${-22 - i * 60} L-8 ${-136 - i * 60} L${60 - i * 14} ${-22 - i * 60}z`} c={tone(c, -0.3)} sw={2.5} />
-      <P d={`M${-70 + i * 14} ${-30 - i * 60} L0 ${-130 - i * 60} L${70 - i * 14} ${-30 - i * 60}z`} c={c} sw={2.5} />
-      <path d={`M${-40 + i * 10} ${-44 - i * 60} L0 ${-110 - i * 60} L${-6} ${-60 - i * 60}z`} fill={tone(c, 0.2)} /></g>)}
-    <path d="M0 -250 L50 -90 L0 -90z" fill={tone(c, -0.18)} opacity={0.6} />
-  </g>
-);
+const Pine: React.FC<{ x: number; y: number; s: number; c: string }> = ({ x, y, s, c }) => {
+  const tier = (i: number) => {
+    const w0 = 96 - i * 20, yb = -30 - i * 62, yt = yb - 120;
+    const n = 7, pts: string[] = [];
+    for (let k = 0; k <= n; k++) { const xx = -w0 + (2 * w0 * k) / n; pts.push(`${xx} ${yb + (k % 2 ? 0 : 14)}`); }
+    return { d: `M0 ${yt} L${w0} ${yb + 14} L${pts.reverse().join(" L")} L${-w0} ${yb + 14}z`, w0, yb, yt };
+  };
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <ellipse cx={10} cy={4} rx={90} ry={14} fill="#000" opacity={0.15} />
+      <rect x={-12} y={-46} width={24} height={50} fill={tone(c, -0.5)} />
+      {[0, 1, 2, 3].map((i) => { const { d, w0, yb, yt } = tier(i); return (
+        <g key={i}>
+          <path d={d} fill={c} stroke={tone(c, -0.45)} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d={`M0 ${yt} L${w0} ${yb + 14} L0 ${yb + 4}z`} fill={tone(c, -0.22)} />
+          <path d={`M0 ${yt + 10} L${-w0 * 0.7} ${yb} L${-w0 * 0.3} ${yb - 4}z`} fill={tone(c, 0.18)} />
+          <path d={`M${-w0 * 0.5} ${yb - 10} l10 -14 M${w0 * 0.3} ${yb - 8} l-8 -14 M${-w0 * 0.1} ${yb - 30} l6 -12`} stroke={tone(c, -0.35)} strokeWidth={2.5} strokeLinecap="round" />
+        </g>); })}
+    </g>
+  );
+};
 const Oak: React.FC<{ x: number; y: number; s: number; c: string; fruit?: boolean }> = ({ x, y, s, c, fruit }) => (
   <g transform={`translate(${x},${y}) scale(${s})`}>
     <P d="M-14 0 l6 -110 q-30 -20 -40 -40 q30 10 44 26 q10 -30 30 -40 q-14 30 -8 54 l6 110z" c="#7a5232" sw={2.5} />
@@ -180,47 +191,88 @@ const Birds: React.FC<{ t: number; y: number }> = ({ t, y }) => (
   </g>
 );
 
-// a tree built from stacked 2D canopy layers (dark back → light front) that sway by different amounts: reads as 3D
-type Blob = [number, number, number];
-const Layer: React.FC<{ blobs: Blob[]; c: string; dx: number; dy?: number; sw?: number }> = ({ blobs, c, dx, dy = 0, sw = 7 }) => (
-  <g transform={`translate(${dx},${dy})`}>
-    {blobs.map(([x, y, r], i) => <circle key={`s${i}`} cx={x} cy={y} r={r} fill={line(c)} stroke={line(c)} strokeWidth={sw} />)}
-    {blobs.map(([x, y, r], i) => <circle key={`f${i}`} cx={x} cy={y} r={r} fill={c} />)}
-  </g>
-);
-export const LayeredTree: React.FC<{ x: number; y: number; s: number; c: string; t: number; seed?: number; fruit?: string; trunkH?: number; night?: number; girth?: number }> = ({ x, y, s, c, t, seed = 1, fruit, trunkH = 260, night = 0, girth = 1 }) => {
-  const R = (k: number) => rnd(seed * 13 + k);
-  const ring = (cx: number, cy: number, rx: number, ry: number, n: number, r0: number, k0: number): Blob[] =>
-    Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + R(k0 + i) * 0.5; return [cx + Math.cos(a) * rx * (0.8 + 0.3 * R(k0 + i + 20)), cy + Math.sin(a) * ry * (0.8 + 0.3 * R(k0 + i + 40)), r0 * (0.75 + 0.5 * R(k0 + i + 60))]; });
-  const top = -trunkH;
-  const back = [...ring(0, top - 120, 190, 130, 9, 92, 0), [0, top - 120, 170] as Blob];
-  const mid = [...ring(-20, top - 90, 160, 100, 8, 80, 100), [-10, top - 100, 130] as Blob];
-  const front = [...ring(30, top - 50, 120, 70, 7, 64, 200), [30, top - 60, 90] as Blob];
-  const hi = ring(-30, top - 150, 70, 40, 4, 34, 300);
-  const sway = (k: number) => Math.sin(t * 1.1 + seed) * k;
-  const bark = "#6e4a2e";
+// an illustrated tree: leafy clusters with serrated edges, each shaded (lit top-left, shadow bottom-right) and textured
+// with loose leaves, arranged in back / middle / front layers that sway by different amounts; a tapered trunk with bark,
+// a knot, moss, roots and branches that disappear into the clusters.
+type Cl = [number, number, number];
+const leafEdge = (cx: number, cy: number, r: number, seed: number) => {
+  const ctrl: Pt[] = Array.from({ length: 11 }, (_, i) => {
+    const a = (i / 11) * Math.PI * 2, k = 0.9 + 0.18 * rnd(seed + i);
+    return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k * 0.86];
+  });
+  return furPath(ctrl, r * 0.11, 4);
+};
+const Cluster: React.FC<{ c: Cl; col: string; id: string; seed: number; light: number }> = ({ c: [x, y, r], col, id, seed, light }) => {
+  const d = leafEdge(x, y, r, seed);
   return (
-    <g transform={`translate(${x},${y}) scale(${s})`}>
-      <ellipse cx={20} cy={6} rx={240} ry={34} fill="#000" opacity={0.18} />
-      <Layer blobs={back} c={tone(c, -0.28)} dx={sway(3) - 24} dy={-18} />
-      {/* trunk and branches sit between the back and the middle layers */}
-      <g transform={`scale(${girth},1)`}>
-      <path d={`M-34 0 q10 ${top * 0.5} -6 ${top} l${-70 / girth} -70 l${14 / girth} -10 l${74 / girth} 56 l${8 / girth} -90 h${22 / girth} l${6 / girth} 92 l${70 / girth} -60 l${12 / girth} 12 l${-72 / girth} 72 q-8 ${-top * 0.5} 8 ${-top}z`} fill={bark} stroke={line(bark)} strokeWidth={SW} strokeLinejoin="round" />
-      <path d={`M14 0 q-6 ${top * 0.5} 8 ${top} l6 -4 q-10 ${-top * 0.5} 8 ${-top - 4}z`} fill={tone(bark, -0.25)} />
-      <path d={`M-20 ${top * 0.3} q8 -20 2 -40 M2 ${top * 0.6} q-8 -16 0 -34`} stroke={tone(bark, -0.35)} strokeWidth={4} fill="none" strokeLinecap="round" />
-      {girth > 1.4 && <path d={`M-40 0 q-30 -10 -60 6 M40 0 q30 -10 60 6`} stroke={bark} strokeWidth={22} strokeLinecap="round" />}
+    <g>
+      <defs><clipPath id={id}><path d={d} /></clipPath></defs>
+      <path d={d} fill={col} stroke={tone(col, -0.45)} strokeWidth={3} strokeLinejoin="round" />
+      <g clipPath={`url(#${id})`}>
+        <ellipse cx={x + r * 0.35} cy={y + r * 0.55} rx={r * 1.05} ry={r * 0.7} fill={tone(col, -0.28)} />
+        <ellipse cx={x - r * 0.3} cy={y - r * 0.45} rx={r * 0.75} ry={r * 0.55} fill={tone(col, 0.1 * light)} opacity={0.8} />
+        {Array.from({ length: 14 }, (_, i) => {
+          const lx = x + (rnd(seed + i * 3) - 0.5) * r * 1.7, ly = y + (rnd(seed + i * 5 + 1) - 0.5) * r * 1.5;
+          const up = ly < y - r * 0.1, lc = up ? tone(col, 0.26 * light) : tone(col, -0.18);
+          const rot = -40 + rnd(seed + i * 7) * 80, s = r * (0.09 + 0.05 * rnd(seed + i * 11));
+          return <g key={i} transform={`translate(${lx},${ly}) rotate(${rot})`}>
+            <path d={`M${-s * 1.6} 0 q${s * 1.6} ${-s * 1.3} ${s * 3.2} 0 q${-s * 1.6} ${s * 1.3} ${-s * 3.2} 0z`} fill={lc} />
+            <path d={`M${-s * 1.3} 0 h${s * 2.4}`} stroke={tone(lc, -0.2)} strokeWidth={1.5} /></g>;
+        })}
       </g>
-      <ellipse cx={0} cy={top + 10} rx={60 * girth} ry={24} fill="#000" opacity={0.25} />
-      <Layer blobs={mid} c={c} dx={sway(7)} />
-      <Layer blobs={front} c={tone(c, 0.12)} dx={sway(12) + 10} dy={10} />
-      <Layer blobs={hi} c={tone(c, night > 0.5 ? 0.05 : 0.28)} dx={sway(15)} sw={0} />
-      <g stroke={tone(c, -0.3)} strokeWidth={4} fill="none" strokeLinecap="round" transform={`translate(${sway(12)},0)`}>
-        {Array.from({ length: 10 }, (_, i) => { const lx = -150 + R(400 + i) * 300, ly = top - 200 + R(500 + i) * 200; return <path key={i} d={`M${lx} ${ly} q8 -8 18 -4`} />; })}
-      </g>
-      {fruit && Array.from({ length: 6 }, (_, i) => <circle key={i} cx={-120 + R(600 + i) * 260 + sway(12)} cy={top - 170 + R(700 + i) * 180} r={11} fill={fruit} stroke={line(fruit)} strokeWidth={2} />)}
     </g>
   );
 };
+const Branch: React.FC<{ x0: number; y0: number; x1: number; y1: number; w0: number; w1: number; c: string; bend?: number }> = ({ x0, y0, x1, y1, w0, w1, c, bend = 0.25 }) => {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const mx = (x0 + x1) / 2 + nx * L * bend, my = (y0 + y1) / 2 + ny * L * bend;
+  const d = `M${x0 + nx * w0} ${y0 + ny * w0} Q${mx + nx * (w0 + w1) / 2} ${my + ny * (w0 + w1) / 2} ${x1 + nx * w1} ${y1 + ny * w1} L${x1 - nx * w1} ${y1 - ny * w1} Q${mx - nx * (w0 + w1) / 2} ${my - ny * (w0 + w1) / 2} ${x0 - nx * w0} ${y0 - ny * w0}z`;
+  return <path d={d} fill={c} stroke={line(c)} strokeWidth={2.5} strokeLinejoin="round" />;
+};
+export const LayeredTree: React.FC<{ x: number; y: number; s: number; c: string; t: number; seed?: number; fruit?: string; trunkH?: number; night?: number; girth?: number }> =
+  ({ x, y, s, c, t, seed = 1, fruit, trunkH = 260, night = 0, girth = 1 }) => {
+    const R = (k: number) => rnd(seed * 17 + k);
+    const top = -trunkH, cy = top - 160, light = night > 0.5 ? 0.3 : 1;
+    const mk = (n: number, rx: number, ry: number, oy: number, r0: number, k0: number, a0 = 0, a1 = Math.PI * 2): Cl[] =>
+      Array.from({ length: n }, (_, i) => { const a = a0 + (a1 - a0) * (i + 0.5) / n + (R(k0 + i) - 0.5) * 0.3;
+        return [Math.cos(a) * rx * (0.85 + 0.25 * R(k0 + i + 9)), cy + oy + Math.sin(a) * ry * (0.85 + 0.25 * R(k0 + i + 19)), r0 * (0.8 + 0.4 * R(k0 + i + 29))]; });
+    const back = [...mk(7, 210, 150, -30, 100, 0, Math.PI, Math.PI * 2), ...mk(2, 230, 60, 40, 90, 50, -0.3, 0.3), [-230, cy + 40, 90] as Cl];
+    const mid = [...mk(6, 150, 110, -10, 92, 100), [0, cy - 40, 110] as Cl];
+    const front = [...mk(4, 160, 50, 70, 84, 200, 0.15, Math.PI - 0.15), [-40, cy + 20, 80] as Cl];
+    const sway = (k: number) => Math.sin(t * 1.1 + seed) * k;
+    const bark = night > 0.5 ? "#3a2c28" : "#73502f", bl = tone(bark, 0.22), bd = tone(bark, -0.3);
+    const tw = 44 * girth, tid = `tr${seed}`;
+    const trunk = `M${-tw * 1.9} 0 q${tw * 0.9} -10 ${tw * 0.95} -60 L${-tw * 0.55} ${top} L${tw * 0.55} ${top} L${tw * 0.95} -60 q${tw * 0.05} 50 ${tw * 0.95} 60z`;
+    return (
+      <g transform={`translate(${x},${y}) scale(${s})`}>
+        <ellipse cx={30} cy={8} rx={300} ry={40} fill="#000" opacity={0.16} />
+        {[[-120, 10, 50], [60, 14, 40], [160, 6, 30]].map(([a, b, r], i) => <ellipse key={i} cx={a} cy={b} rx={r} ry={r * 0.25} fill="#000" opacity={0.1} />)}
+        <g transform={`translate(${sway(3)},0)`}>{back.map((cl, i) => <Cluster key={i} c={cl} col={tone(c, -0.22)} id={`b${seed}_${i}`} seed={seed * 100 + i * 7} light={light * 0.6} />)}</g>
+        {/* trunk with bark, knot, moss and roots */}
+        <defs><linearGradient id={tid} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={bl} /><stop offset="0.45" stopColor={bark} /><stop offset="1" stopColor={bd} /></linearGradient></defs>
+        <path d={trunk} fill={`url(#${tid})`} stroke={line(bark)} strokeWidth={3} strokeLinejoin="round" />
+        <g stroke={bd} strokeWidth={3.5} fill="none" strokeLinecap="round" opacity={0.8}>
+          {Array.from({ length: 6 }, (_, i) => { const bx = (-0.62 + i * 0.25) * tw * 0.9; return <path key={i} d={`M${bx} -30 Q${bx * 0.9 + (R(i) - 0.5) * 18} ${top * 0.3} ${bx * 0.8} ${top * 0.5} Q${bx * 0.7 + (R(i + 5) - 0.5) * 18} ${top * 0.72} ${bx * 0.62} ${top * 0.92}`} />; })}
+        </g>
+        <ellipse cx={tw * 0.15} cy={top * 0.45} rx={tw * 0.22} ry={tw * 0.32} fill={bd} stroke={tone(bd, -0.3)} strokeWidth={3} />
+        <ellipse cx={tw * 0.15} cy={top * 0.45} rx={tw * 0.1} ry={tw * 0.16} fill={tone(bd, -0.3)} />
+        <path d={`M${-tw * 1.5} -4 q${tw * 0.5} -30 ${tw * 0.9} -36 q-${tw * 0.2} 20 -${tw * 0.1} 40z`} fill={night > 0.5 ? "#2a4030" : "#6f9a3e"} opacity={0.9} />
+        <path d={`M${-tw * 0.5} -60 q10 -40 -4 -90 q20 30 18 90z`} fill={night > 0.5 ? "#2a4030" : "#7aa648"} opacity={0.8} />
+        {/* branches into the canopy */}
+        <Branch x0={0} y0={top + 30} x1={-170} y1={cy - 40} w0={tw * 0.32} w1={8} c={bark} bend={-0.15} />
+        <Branch x0={0} y0={top + 10} x1={150} y1={cy - 70} w0={tw * 0.3} w1={8} c={bark} bend={0.15} />
+        <Branch x0={0} y0={top} x1={10} y1={cy - 150} w0={tw * 0.34} w1={9} c={bark} bend={0.05} />
+        <Branch x0={-90} y0={cy + 10} x1={-220} y1={cy + 30} w0={10} w1={4} c={bark} bend={-0.2} />
+        <ellipse cx={0} cy={top - 6} rx={tw * 1.2} ry={26} fill="#000" opacity={0.22} />
+        <g transform={`translate(${sway(7)},0)`}>{mid.map((cl, i) => <Cluster key={i} c={cl} col={c} id={`m${seed}_${i}`} seed={seed * 200 + i * 7} light={light} />)}</g>
+        <g transform={`translate(${sway(12)},6)`}>{front.map((cl, i) => <Cluster key={i} c={cl} col={tone(c, 0.08)} id={`f${seed}_${i}`} seed={seed * 300 + i * 7} light={light} />)}
+          {fruit && Array.from({ length: 7 }, (_, i) => { const fx = -170 + R(600 + i) * 340, fy = cy - 60 + R(700 + i) * 170;
+            return <g key={i}><path d={`M${fx} ${fy - 12} q2 -10 8 -14`} stroke="#5a3a1a" strokeWidth={3} fill="none" />
+              <circle cx={fx} cy={fy} r={13} fill={fruit} stroke={line(fruit)} strokeWidth={2.5} /><circle cx={fx - 4} cy={fy - 4} r={4} fill="#fff" opacity={0.6} /></g>; })}
+        </g>
+      </g>
+    );
+  };
 
 // the countryside, day (night=0) or night (night=1); `near` adds big blurred grass and flowers at the bottom edge
 export const FieldRich: React.FC<{ night?: number; horizon?: number; blur?: number; castle?: boolean; t?: number; near?: boolean; road?: boolean }> =
