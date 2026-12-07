@@ -1,0 +1,158 @@
+// Flat vector "paper doll" puppet: big head (~1/5 of height), dot eyes, thick short brows that carry the expression,
+// one-line mouth, rosy cheeks, straight rounded-rect body and limbs. Flat fills, a single darker shade band on one side,
+// thin outline in a darker tone of each fill (never black). Origin = between the feet; units = px at 1080x1920.
+import React from "react";
+
+export type Expr = "neutro" | "bravo" | "susto" | "feliz" | "triste" | "duvida" | "fechado";
+export type Hat = "none" | "bone" | "coco" | "capacete" | "cartola" | "lenco";
+export type Hair = "curto" | "coque" | "careca" | "longo" | "topete";
+export type Look = {
+  skin: string; hair: string; hairStyle: Hair; shirt: string; pants: string; shoes: string;
+  coat?: string; vest?: string; apron?: string; hat?: Hat; hatColor?: string; beard?: "none" | "bigode" | "barba"; belt?: string;
+};
+export type Pose = {
+  armL?: [number, number]; armR?: [number, number]; // [shoulder deg, elbow deg] (0 = hanging; + = forward/up toward screen side)
+  legL?: number; legR?: number; head?: number; lean?: number; bob?: number;
+};
+
+// darken / lighten a #rrggbb colour
+export const tone = (hex: string, k: number) => {
+  const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const m = c.map((v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k));
+  return `#${m.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join("")}`;
+};
+const line = (fill: string) => tone(fill, -0.38);
+const SW = 3.2;
+
+// a rounded rectangle limb, hanging down from (0,0), with a shade band on the right side
+const Limb: React.FC<{ w: number; h: number; fill: string; r?: number }> = ({ w, h, fill, r }) => (
+  <g>
+    <rect x={-w / 2} y={0} width={w} height={h} rx={r ?? w / 2.4} fill={fill} stroke={line(fill)} strokeWidth={SW} />
+    <rect x={w / 2 - w * 0.3} y={3} width={w * 0.3 - 2} height={h - 6} rx={w * 0.14} fill={tone(fill, -0.14)} />
+  </g>
+);
+
+const Arm: React.FC<{ ang: [number, number]; sleeve: string; skin: string; side: 1 | -1 }> = ({ ang, sleeve, skin, side }) => (
+  <g transform={`rotate(${-ang[0] * side})`}>
+    <Limb w={50} h={150} fill={sleeve} />
+    <g transform={`translate(0,138) rotate(${-ang[1] * side})`}>
+      <Limb w={46} h={130} fill={sleeve} />
+      <ellipse cx={0} cy={140} rx={25} ry={27} fill={skin} stroke={line(skin)} strokeWidth={SW} />
+    </g>
+  </g>
+);
+
+const Leg: React.FC<{ ang: number; pants: string; shoes: string; side: 1 | -1 }> = ({ ang, pants, shoes, side }) => (
+  <g transform={`rotate(${ang})`}>
+    <Limb w={78} h={340} fill={pants} r={12} />
+    {/* shoe seen from the front: toe dome, darker sole, small toe highlight */}
+    <g transform={`translate(${side * 4},0)`}>
+      <path d="M-43 372 v-20 q0 -38 43 -38 q43 0 43 38 v20z" fill={shoes} stroke={line(shoes)} strokeWidth={SW} />
+      <path d="M18 330 q22 8 24 30 v12 h-14 q2 -26 -10 -42z" fill={tone(shoes, -0.18)} />
+      <ellipse cx={-14} cy={334} rx={13} ry={6} fill={tone(shoes, 0.22)} opacity={0.8} />
+      <rect x={-46} y={366} width={92} height={11} rx={5} fill={tone(shoes, -0.35)} />
+    </g>
+  </g>
+);
+
+const Face: React.FC<{ e: Expr; skin: string; blink: boolean }> = ({ e, skin, blink }) => {
+  const ink = "#3a2618";
+  const brow: Record<Expr, [number, number]> = { neutro: [0, 0], bravo: [16, 6], susto: [-12, -12], feliz: [-6, -6], triste: [-16, 2], duvida: [10, -14], fechado: [8, 2] };
+  const [tilt, lift] = brow[e];
+  const eyeR = e === "susto" ? 8.5 : 7;
+  const mouth: Record<Expr, string> = {
+    neutro: "M-14 0 h28", bravo: "M-15 3 q15 -7 30 0", fechado: "M-12 0 h24", susto: "M-9 -4 a9 11 0 1 0 18 0 a9 11 0 1 0 -18 0",
+    feliz: "M-17 -3 q17 15 34 0", triste: "M-15 5 q15 -10 30 0", duvida: "M-14 2 q8 -5 14 -1 t14 -2",
+  };
+  return (
+    <g>
+      <ellipse cx={-42} cy={20} rx={17} ry={10} fill="#f08f86" opacity={0.42} />
+      <ellipse cx={42} cy={20} rx={17} ry={10} fill="#f08f86" opacity={0.42} />
+      {blink
+        ? <><path d="M-38 0 h18" stroke={ink} strokeWidth={4} strokeLinecap="round" /><path d="M20 0 h18" stroke={ink} strokeWidth={4} strokeLinecap="round" /></>
+        : <><ellipse cx={-29} cy={0} rx={eyeR * 0.85} ry={eyeR} fill={ink} /><ellipse cx={29} cy={0} rx={eyeR * 0.85} ry={eyeR} fill={ink} /></>}
+      <rect x={-46} y={-27 - lift} width={30} height={8} rx={4} fill={ink} transform={`rotate(${tilt} -31 ${-23 - lift})`} />
+      <rect x={16} y={-27 - lift} width={30} height={8} rx={4} fill={ink} transform={`rotate(${-tilt} 31 ${-23 - lift})`} />
+      <path d="M2 4 q6 8 -2 12" fill="none" stroke={tone(skin, -0.22)} strokeWidth={3} strokeLinecap="round" />
+      <g transform="translate(0,38)">
+        <path d={mouth[e]} fill={e === "susto" ? "#5b2a22" : "none"} stroke={ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </g>
+  );
+};
+
+const HairBack: React.FC<{ l: Look }> = ({ l }) => l.hairStyle === "longo"
+  ? <rect x={-84} y={-60} width={168} height={170} rx={50} fill={l.hair} stroke={line(l.hair)} strokeWidth={SW} /> : null;
+
+const HairFront: React.FC<{ l: Look }> = ({ l }) => {
+  const c = l.hair, s = line(c);
+  switch (l.hairStyle) {
+    case "careca": return null;
+    case "coque": return (<g>
+      <circle cx={0} cy={-102} r={28} fill={c} stroke={s} strokeWidth={SW} />
+      <path d="M-80 -10 q-2 -82 80 -84 q82 2 80 84 q-30 -40 -80 -44 q-50 4 -80 44z" fill={c} stroke={s} strokeWidth={SW} /></g>);
+    case "topete": return <path d="M-80 -6 q-6 -86 74 -90 q40 -14 70 10 q22 30 16 80 q-26 -42 -80 -46 q-50 2 -80 46z" fill={c} stroke={s} strokeWidth={SW} />;
+    default: return <path d="M-80 -8 q-4 -84 80 -86 q84 2 80 86 q-12 -32 -40 -40 q-40 10 -82 2 q-24 10 -38 38z" fill={c} stroke={s} strokeWidth={SW} />;
+  }
+};
+
+const HatShape: React.FC<{ l: Look }> = ({ l }) => {
+  const c = l.hatColor ?? "#4a4038", s = line(c);
+  switch (l.hat) {
+    case "bone": return (<g><path d="M-84 -30 q0 -70 84 -72 q84 2 84 72z" fill={c} stroke={s} strokeWidth={SW} />
+      <path d="M-20 -32 h130 q8 14 -10 18 h-120z" fill={tone(c, -0.12)} stroke={s} strokeWidth={SW} /></g>);
+    case "coco": return (<g><path d="M-66 -40 q-2 -82 66 -84 q68 2 66 84z" fill={c} stroke={s} strokeWidth={SW} />
+      <rect x={-98} y={-46} width={196} height={16} rx={8} fill={tone(c, -0.1)} stroke={s} strokeWidth={SW} /></g>);
+    case "cartola": return (<g><rect x={-58} y={-170} width={116} height={132} rx={8} fill={c} stroke={s} strokeWidth={SW} />
+      <rect x={-58} y={-66} width={116} height={20} fill={tone(c, 0.25)} />
+      <rect x={-96} y={-46} width={192} height={16} rx={8} fill={c} stroke={s} strokeWidth={SW} /></g>);
+    case "capacete": return (<g><path d="M-92 -20 q0 -96 92 -98 q92 2 92 98z" fill={c} stroke={s} strokeWidth={SW} />
+      <rect x={-104} y={-26} width={208} height={18} rx={9} fill={tone(c, -0.12)} stroke={s} strokeWidth={SW} /></g>);
+    case "lenco": return <path d="M-86 -14 q0 -88 86 -90 q86 2 86 90 q-30 -22 -86 -24 q-56 2 -86 24z" fill={c} stroke={s} strokeWidth={SW} />;
+    default: return null;
+  }
+};
+
+export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: boolean; x: number; y: number; scale?: number; flip?: boolean }> = ({
+  look: l, pose = {}, expr = "neutro", blink = false, x, y, scale = 1, flip = false,
+}) => {
+  const { armL = [6, 4], armR = [6, 4], legL = 2, legR = -2, head = 0, lean = 0, bob = 0 } = pose;
+  const top = l.coat ?? l.shirt;
+  return (
+    <g transform={`translate(${x},${y + bob}) scale(${flip ? -scale : scale},${scale}) rotate(${lean})`}>
+      <ellipse cx={0} cy={6} rx={110} ry={16} fill="#000" opacity={0.18} />
+      {/* legs */}
+      <g transform="translate(-40,-400)"><Leg ang={legL} pants={l.pants} shoes={l.shoes} side={-1} /></g>
+      <g transform="translate(40,-400)"><Leg ang={legR} pants={l.pants} shoes={l.shoes} side={1} /></g>
+      {/* hips: one pants piece bridging torso and both legs, so the legs never look detached */}
+      <path d="M-84 -440 h168 l2 70 q0 24 -24 26 h-124 q-24 -2 -24 -26z" fill={l.pants} stroke={line(l.pants)} strokeWidth={SW} />
+      <path d="M0 -400 v52" stroke={line(l.pants)} strokeWidth={SW} strokeLinecap="round" />
+      <path d="M56 -440 h28 l2 70 q0 24 -24 26 h-8z" fill={tone(l.pants, -0.14)} />
+      {/* back arm */}
+      <g transform="translate(-104,-690)"><Arm ang={armL} sleeve={top} skin={l.skin} side={-1} /></g>
+      {/* torso */}
+      <path d="M-104 -712 q0 -18 22 -20 h164 q22 2 22 20 l-12 300 q0 16 -18 16 h-148 q-18 0 -18 -16z" fill={l.shirt} stroke={line(l.shirt)} strokeWidth={SW} />
+      {l.vest && <path d="M-96 -700 h60 l20 120 l-10 170 h-58 q-14 0 -14 -14z M96 -700 h-60 l-20 120 l10 170 h58 q14 0 14 -14z" fill={l.vest} stroke={line(l.vest)} strokeWidth={SW} />}
+      {l.coat && <path d="M-104 -712 q0 -18 22 -20 h40 l26 330 h-66 q-18 0 -18 -16z M104 -712 q0 -18 -22 -20 h-40 l-26 330 h66 q18 0 18 -16z" fill={l.coat} stroke={line(l.coat)} strokeWidth={SW} />}
+      {l.apron && <path d="M-70 -640 h140 l8 300 q0 12 -12 12 h-132 q-12 0 -12 -12z" fill={l.apron} stroke={line(l.apron)} strokeWidth={SW} />}
+      <path d="M58 -728 q24 0 24 20 l-12 296 q0 14 -14 14 h-26 l14 -320z" fill={tone(l.coat ?? l.shirt, -0.13)} opacity={0.75} />
+      {l.belt && <rect x={-96} y={-440} width={192} height={22} rx={4} fill={l.belt} stroke={line(l.belt)} strokeWidth={SW} />}
+      {/* neck + head */}
+      <g transform={`translate(0,-830) rotate(${head})`}>
+        <rect x={-24} y={60} width={48} height={50} fill={tone(l.skin, -0.12)} />
+        <HairBack l={l} />
+        <ellipse cx={-80} cy={10} rx={14} ry={20} fill={l.skin} stroke={line(l.skin)} strokeWidth={SW} />
+        <ellipse cx={80} cy={10} rx={14} ry={20} fill={l.skin} stroke={line(l.skin)} strokeWidth={SW} />
+        <rect x={-82} y={-92} width={164} height={182} rx={74} fill={l.skin} stroke={line(l.skin)} strokeWidth={SW} />
+        <path d="M44 -84 q38 20 38 80 q0 60 -40 90 q24 -50 2 -170z" fill={tone(l.skin, -0.1)} opacity={0.8} />
+        {l.beard === "bigode" && <path d="M-34 36 q17 -16 34 -4 q17 -12 34 4 q-10 14 -34 6 q-24 8 -34 -6z" fill={l.hair} stroke={line(l.hair)} strokeWidth={2.5} />}
+        {l.beard === "barba" && <path d="M-80 24 q2 74 80 98 q78 -2 80 -98 q-8 30 -26 36 q-24 -6 -54 -4 q-30 -2 -54 4 q-18 -6 -26 -36z" fill={l.hair} stroke={line(l.hair)} strokeWidth={SW} />}
+        <g transform="translate(0,8)"><Face e={expr} skin={l.skin} blink={blink} /></g>
+        {(!l.hat || l.hat === "none" || l.hat === "lenco") && <HairFront l={l} />}
+        <g transform="translate(0,-8)"><HatShape l={l} /></g>
+      </g>
+      {/* front arm */}
+      <g transform="translate(104,-690)"><Arm ang={armR} sleeve={top} skin={l.skin} side={1} /></g>
+    </g>
+  );
+};
