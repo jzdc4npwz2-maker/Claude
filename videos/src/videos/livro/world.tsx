@@ -98,7 +98,10 @@ export const FurWolf: React.FC<{ x: number; y: number; s?: number; dagger?: bool
 const Pine: React.FC<{ x: number; y: number; s: number; c: string }> = ({ x, y, s, c }) => (
   <g transform={`translate(${x},${y}) scale(${s})`}>
     <rect x={-10} y={-40} width={20} height={44} fill={tone(c, -0.45)} />
-    {[0, 1, 2].map((i) => <P key={i} d={`M${-70 + i * 14} ${-30 - i * 60} L0 ${-130 - i * 60} L${70 - i * 14} ${-30 - i * 60}z`} c={c} sw={2.5} />)}
+    {[0, 1, 2].map((i) => <g key={i}>
+      <P d={`M${-84 + i * 14} ${-22 - i * 60} L-8 ${-136 - i * 60} L${60 - i * 14} ${-22 - i * 60}z`} c={tone(c, -0.3)} sw={2.5} />
+      <P d={`M${-70 + i * 14} ${-30 - i * 60} L0 ${-130 - i * 60} L${70 - i * 14} ${-30 - i * 60}z`} c={c} sw={2.5} />
+      <path d={`M${-40 + i * 10} ${-44 - i * 60} L0 ${-110 - i * 60} L${-6} ${-60 - i * 60}z`} fill={tone(c, 0.2)} /></g>)}
     <path d="M0 -250 L50 -90 L0 -90z" fill={tone(c, -0.18)} opacity={0.6} />
   </g>
 );
@@ -177,6 +180,48 @@ const Birds: React.FC<{ t: number; y: number }> = ({ t, y }) => (
   </g>
 );
 
+// a tree built from stacked 2D canopy layers (dark back → light front) that sway by different amounts: reads as 3D
+type Blob = [number, number, number];
+const Layer: React.FC<{ blobs: Blob[]; c: string; dx: number; dy?: number; sw?: number }> = ({ blobs, c, dx, dy = 0, sw = 7 }) => (
+  <g transform={`translate(${dx},${dy})`}>
+    {blobs.map(([x, y, r], i) => <circle key={`s${i}`} cx={x} cy={y} r={r} fill={line(c)} stroke={line(c)} strokeWidth={sw} />)}
+    {blobs.map(([x, y, r], i) => <circle key={`f${i}`} cx={x} cy={y} r={r} fill={c} />)}
+  </g>
+);
+export const LayeredTree: React.FC<{ x: number; y: number; s: number; c: string; t: number; seed?: number; fruit?: string; trunkH?: number; night?: number; girth?: number }> = ({ x, y, s, c, t, seed = 1, fruit, trunkH = 260, night = 0, girth = 1 }) => {
+  const R = (k: number) => rnd(seed * 13 + k);
+  const ring = (cx: number, cy: number, rx: number, ry: number, n: number, r0: number, k0: number): Blob[] =>
+    Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + R(k0 + i) * 0.5; return [cx + Math.cos(a) * rx * (0.8 + 0.3 * R(k0 + i + 20)), cy + Math.sin(a) * ry * (0.8 + 0.3 * R(k0 + i + 40)), r0 * (0.75 + 0.5 * R(k0 + i + 60))]; });
+  const top = -trunkH;
+  const back = [...ring(0, top - 120, 190, 130, 9, 92, 0), [0, top - 120, 170] as Blob];
+  const mid = [...ring(-20, top - 90, 160, 100, 8, 80, 100), [-10, top - 100, 130] as Blob];
+  const front = [...ring(30, top - 50, 120, 70, 7, 64, 200), [30, top - 60, 90] as Blob];
+  const hi = ring(-30, top - 150, 70, 40, 4, 34, 300);
+  const sway = (k: number) => Math.sin(t * 1.1 + seed) * k;
+  const bark = "#6e4a2e";
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <ellipse cx={20} cy={6} rx={240} ry={34} fill="#000" opacity={0.18} />
+      <Layer blobs={back} c={tone(c, -0.28)} dx={sway(3) - 24} dy={-18} />
+      {/* trunk and branches sit between the back and the middle layers */}
+      <g transform={`scale(${girth},1)`}>
+      <path d={`M-34 0 q10 ${top * 0.5} -6 ${top} l${-70 / girth} -70 l${14 / girth} -10 l${74 / girth} 56 l${8 / girth} -90 h${22 / girth} l${6 / girth} 92 l${70 / girth} -60 l${12 / girth} 12 l${-72 / girth} 72 q-8 ${-top * 0.5} 8 ${-top}z`} fill={bark} stroke={line(bark)} strokeWidth={SW} strokeLinejoin="round" />
+      <path d={`M14 0 q-6 ${top * 0.5} 8 ${top} l6 -4 q-10 ${-top * 0.5} 8 ${-top - 4}z`} fill={tone(bark, -0.25)} />
+      <path d={`M-20 ${top * 0.3} q8 -20 2 -40 M2 ${top * 0.6} q-8 -16 0 -34`} stroke={tone(bark, -0.35)} strokeWidth={4} fill="none" strokeLinecap="round" />
+      {girth > 1.4 && <path d={`M-40 0 q-30 -10 -60 6 M40 0 q30 -10 60 6`} stroke={bark} strokeWidth={22} strokeLinecap="round" />}
+      </g>
+      <ellipse cx={0} cy={top + 10} rx={60 * girth} ry={24} fill="#000" opacity={0.25} />
+      <Layer blobs={mid} c={c} dx={sway(7)} />
+      <Layer blobs={front} c={tone(c, 0.12)} dx={sway(12) + 10} dy={10} />
+      <Layer blobs={hi} c={tone(c, night > 0.5 ? 0.05 : 0.28)} dx={sway(15)} sw={0} />
+      <g stroke={tone(c, -0.3)} strokeWidth={4} fill="none" strokeLinecap="round" transform={`translate(${sway(12)},0)`}>
+        {Array.from({ length: 10 }, (_, i) => { const lx = -150 + R(400 + i) * 300, ly = top - 200 + R(500 + i) * 200; return <path key={i} d={`M${lx} ${ly} q8 -8 18 -4`} />; })}
+      </g>
+      {fruit && Array.from({ length: 6 }, (_, i) => <circle key={i} cx={-120 + R(600 + i) * 260 + sway(12)} cy={top - 170 + R(700 + i) * 180} r={11} fill={fruit} stroke={line(fruit)} strokeWidth={2} />)}
+    </g>
+  );
+};
+
 // the countryside, day (night=0) or night (night=1); `near` adds big blurred grass and flowers at the bottom edge
 export const FieldRich: React.FC<{ night?: number; horizon?: number; blur?: number; castle?: boolean; t?: number; near?: boolean; road?: boolean }> =
   ({ night = 0, horizon = 1150, blur = 0, castle = true, t: tIn, near = true, road = true }) => {
@@ -209,7 +254,7 @@ export const FieldRich: React.FC<{ night?: number; horizon?: number; blur?: numb
           <Windmill x={170} y={hz - 150} s={0.6} t={t} c={m("#e0d2b4", "#34304a")} night={n} />
           {[60, 300, 420, 960, 1040].map((x, i) => <Pine key={i} x={x} y={hz - 80 - (i % 2) * 20} s={0.45 + 0.1 * (i % 3)} c={m("#3e7a4a", "#16302a")} />)}
           <path d={`M-40 ${hz - 50} q300 -110 620 -30 q260 -80 500 0 V${hz} H-40z`} fill={m("#78b052", "#1c3428")} />
-          {[[120, 0.55], [880, 0.65], [1000, 0.5]].map(([x, s], i) => <Oak key={i} x={x} y={hz - 30} s={s} c={m("#5f9a3e", "#183026")} fruit={i === 1 && n < 0.5} />)}
+          {[[120, 0.42], [880, 0.5], [1010, 0.38]].map(([x, s], i) => <LayeredTree key={i} x={x} y={hz - 30} s={s} t={t} seed={i + 2} c={m("#5f9a3e", "#183026")} fruit={i === 1 && n < 0.5 ? "#d9473a" : undefined} night={n} />)}
           {n < 0.5 && <Birds t={t} y={hz - 640} />}
         </g>
         {/* ground */}
@@ -261,7 +306,7 @@ const Candle: React.FC<{ x: number; y: number; s?: number; t: number; h?: number
     </g>
   );
 };
-const Lily: React.FC<{ x: number; y: number; s?: number; rot?: number; c?: string }> = ({ x, y, s = 1, rot = 0, c = "#f8f6f0" }) => (
+export const Lily: React.FC<{ x: number; y: number; s?: number; rot?: number; c?: string }> = ({ x, y, s = 1, rot = 0, c = "#f8f6f0" }) => (
   <g transform={`translate(${x},${y}) scale(${s}) rotate(${rot})`}>
     <path d="M0 0 q-6 -60 0 -110" stroke="#3e7a32" strokeWidth={6} fill="none" />
     <P d="M-20 -60 q-40 -10 -50 30 q30 0 50 -30z" c="#4f8a3a" sw={2} />
@@ -277,48 +322,51 @@ const Rose: React.FC<{ x: number; y: number; s?: number; c?: string }> = ({ x, y
     <path d="M-16 -6 q16 -20 30 0 q-8 16 -22 10 q-10 -6 0 -14" stroke={tone(c, -0.35)} strokeWidth={4} fill="none" />
   </g>
 );
+// the wake, seen from above: a hexagonal coffin cut to André's size, satin lining, lilies and roses, candles
 export const Funeral: React.FC<{ t: number; children?: React.ReactNode }> = ({ t, children }) => {
-  const wd = "#6a3e26", lin = "#efe6f2";
+  const wd = "#6a3e26";
+  // coffin outline (local units, head at top): head 300 wide, shoulders 520, feet 280, length 1240
+  const outer = "M-150 -640 L150 -640 L260 -420 L140 600 L-140 600 L-260 -420z";
+  const inner = "M-120 -608 L120 -608 L222 -412 L112 566 L-112 566 L-222 -412z";
   return (
     <g>
-      {/* chapel wall: stone, a tall window with moonlight, a dark curtain */}
-      <rect width={W} height={H} fill="#2a2234" />
-      {Array.from({ length: 14 }, (_, r) => Array.from({ length: 6 }, (_, c) =>
-        <rect key={`${r}-${c}`} x={c * 200 - (r % 2) * 100 + 4} y={r * 80 + 4} width={192} height={72} rx={6} fill={(r + c) % 3 ? "#322a3e" : "#2e2638"} />))}
-      <g transform="translate(400,120)">
-        <path d="M0 640 v-480 q140 -170 280 0 v480z" fill="#5a6a9a" stroke="#1c1624" strokeWidth={16} />
-        <path d="M140 640 v-620 M0 330 h280" stroke="#1c1624" strokeWidth={10} />
-        <circle cx={140} cy={180} r={50} fill="none" stroke="#1c1624" strokeWidth={8} />
-      </g>
-      <path d="M400 760 L680 760 L900 1900 L240 1900z" fill="#c8d4ff" opacity={0.07} />
-      <path d="M0 0 h170 q-20 600 30 1180 h-200z M1080 0 h-170 q20 600 -30 1180 h200z" fill="#5a2034" />
-      <path d="M130 0 q-20 600 30 1180 h40 q-50 -580 -30 -1180z M950 0 q20 600 -30 1180 h-40 q50 -580 30 -1180z" fill="#44182a" />
-      <rect x={0} y={1380} width={W} height={540} fill="#1e1828" />
-      {/* the open coffin seen from the foot end, slightly above */}
-      <g transform="translate(540,1330) scale(1.22)">
-        <ellipse cx={0} cy={90} rx={520} ry={50} fill="#000" opacity={0.4} />
-        <P d="M-470 60 h940 v80 h-940z" c="#3a2418" />
-        {[-400, 400].map((sx) => <rect key={sx} x={sx - 24} y={140} width={48} height={70} fill="#3a2418" />)}
-        <P d="M-440 -320 L-480 -60 L-400 70 H400 L480 -60 L440 -320z" c={wd} />
-        <P d="M-400 -300 L-440 -70 L-370 40 H370 L440 -70 L400 -300z" c="#f0e4ee" />
-        <path d="M-380 -260 q380 60 760 0 M-410 -120 q410 70 820 0 M-390 10 q390 60 780 0" stroke="#d8c8d8" strokeWidth={6} fill="none" />
-        <Shade d="M440 -320 L480 -60 L400 70 H340 L410 -60 L380 -320z" c={wd} />
-        {[-300, 0, 300].map((hx) => <rect key={hx} x={hx - 30} y={-14} width={60} height={22} rx={8} fill="#c9a24a" />)}
-        {/* the lid, standing behind */}
-        <g transform="translate(0,-560)"><P d="M-420 0 L-460 260 L-380 380 H380 L460 260 L420 0z" c={tone(wd, 0.08)} />
-          <path d="M0 60 v240 M-80 140 h160" stroke="#c9a24a" strokeWidth={22} strokeLinecap="round" /></g>
+      {/* stone floor seen from above */}
+      <rect width={W} height={H} fill="#3a3040" />
+      {Array.from({ length: 12 }, (_, r) => Array.from({ length: 5 }, (_, c) =>
+        <rect key={`${r}-${c}`} x={c * 240 - (r % 2) * 120 + 6} y={r * 170 + 6} width={228} height={158} rx={10} fill={(r + c) % 3 ? "#433849" : "#3e3446"} />))}
+      <rect x={0} y={0} width={W} height={H} fill="#7a2a3a" opacity={0.0} />
+      {/* a red runner under the coffin */}
+      <rect x={300} y={0} width={480} height={H} fill="#6a1f2e" /><path d="M318 0 v1920 M762 0 v1920" stroke="#c9a24a" strokeWidth={8} />
+      <g transform="translate(540,960)">
+        <path d={outer} transform="translate(18,30)" fill="#000" opacity={0.4} />
+        {/* side walls (a thick rim gives the depth) */}
+        <path d={outer} fill={tone(wd, -0.2)} stroke={line(wd)} strokeWidth={SW} />
+        <path d={outer} transform="scale(0.97)" fill={wd} />
+        <path d="M150 -640 L260 -420 L140 600 L110 600 L224 -414 L124 -620z" fill={tone(wd, -0.3)} opacity={0.6} />
+        <path d={inner} fill="#efe2ec" stroke={tone(wd, -0.3)} strokeWidth={6} />
+        {/* tufted satin */}
+        {Array.from({ length: 9 }, (_, r) => Array.from({ length: 4 }, (_, c) => {
+          const yy = -560 + r * 130, xx = (c - 1.5) * 90;
+          return <g key={`${r}-${c}`}><path d={`M${xx - 40} ${yy} q40 26 80 0`} stroke="#d8c6d6" strokeWidth={4} fill="none" /><circle cx={xx} cy={yy + 10} r={5} fill="#c9b2c6" /></g>;
+        }))}
+        <path d="M-120 -608 L-222 -412 L-112 566 L-90 566 L-196 -410 L-100 -590z" fill="#d8c8d8" />
+        {/* pillow */}
+        <path d="M-120 -590 q120 -30 240 0 q10 70 0 120 q-120 20 -240 0 q-10 -60 0 -120z" fill="#fbf6fa" stroke="#d8c6d6" strokeWidth={4} />
         {children}
-        {/* flowers on the coffin's edge and the floor */}
-        {[[-380, -40, 1], [-300, 40, 0.9], [330, 30, 1], [400, -50, 0.9], [-120, 60, 0.8], [140, 64, 0.85]].map(([a, b, s], i) =>
-          i % 2 ? <Rose key={i} x={a} y={b} s={s} c={i === 3 ? "#e86a8a" : "#c0303a"} /> : <Lily key={i} x={a} y={b + 40} s={s} rot={(i - 2) * 12} />)}
-        {[[-520, 180, 1.2], [-440, 220, 1], [480, 200, 1.15], [540, 160, 1], [-380, 240, 0.9], [400, 240, 0.9]].map(([a, b, s], i) =>
-          i % 2 ? <Rose key={`f${i}`} x={a} y={b} s={s} c={["#c0303a", "#f0f0f0", "#e86a8a"][i % 3]} /> : <Lily key={`f${i}`} x={a} y={b + 30} s={s} rot={(i % 3 - 1) * 20} />)}
+        {/* gold handles and the rim */}
+        {[-300, 0, 300].map((hy) => [-1, 1].map((sd) => <rect key={`${hy}${sd}`} x={sd * (236 - (hy + 420) * 0.09) - 14 + (sd > 0 ? 6 : -6)} y={hy - 34} width={20} height={68} rx={8} fill="#c9a24a" stroke="#8a6a20" strokeWidth={3} />))}
+        {/* flowers: a wreath at the feet, lilies and roses along the sides */}
+        {Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return i % 2
+          ? <Rose key={i} x={Math.cos(a) * 110} y={700 + Math.sin(a) * 60} s={0.8} c={i % 4 === 1 ? "#c0303a" : "#e86a8a"} />
+          : <g key={i} transform={`translate(${Math.cos(a) * 110},${700 + Math.sin(a) * 60})`}><circle r={26} fill="#4f8a3a" /><circle r={16} fill="#f8f6f0" /></g>; })}
+        {[[-330, -300, 1, -30], [-310, 100, 0.9, -40], [330, -260, 1, 30], [300, 180, 0.9, 40], [-300, 420, 0.8, -30], [290, 460, 0.8, 30]].map(([a, b, s, r], i) =>
+          i % 2 ? <Rose key={`s${i}`} x={a} y={b} s={s} /> : <Lily key={`s${i}`} x={a} y={b} s={s} rot={r} />)}
       </g>
-      <Candle x={110} y={1520} s={1.1} t={t} h={220} />
-      <Candle x={970} y={1520} s={1.1} t={t + 1} h={220} />
-      <Candle x={250} y={1640} s={0.8} t={t + 2} h={140} />
-      <Candle x={830} y={1640} s={0.8} t={t + 3} h={140} />
-      <rect width={W} height={H} fill="#ffb05a" opacity={0.06} style={{ mixBlendMode: "screen" }} />
+      <Candle x={140} y={560} s={1.0} t={t} h={200} />
+      <Candle x={940} y={560} s={1.0} t={t + 1} h={200} />
+      <Candle x={130} y={1560} s={1.0} t={t + 2} h={200} />
+      <Candle x={950} y={1560} s={1.0} t={t + 3} h={200} />
+      <rect width={W} height={H} fill="#ffb05a" opacity={0.07} style={{ mixBlendMode: "screen" }} />
     </g>
   );
 };

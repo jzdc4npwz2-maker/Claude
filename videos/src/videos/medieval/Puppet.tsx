@@ -13,7 +13,7 @@ export type Look = {
 };
 export type Pose = {
   armL?: [number, number]; armR?: [number, number]; // [shoulder deg, elbow deg] (0 = hanging; + = forward/up toward screen side)
-  legL?: number; legR?: number; head?: number; lean?: number; bob?: number;
+  legL?: number; legR?: number; head?: number; lean?: number; bob?: number; sit?: boolean;
 };
 
 // darken / lighten a #rrggbb colour
@@ -125,14 +125,15 @@ const HatShape: React.FC<{ l: Look }> = ({ l }) => {
 export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: boolean; x: number; y: number; scale?: number; flip?: boolean; prop?: React.ReactNode }> = ({
   look: l, pose = {}, expr = "neutro", blink = false, x, y, scale = 1, flip = false, prop,
 }) => {
-  const { armL = [6, 4], armR = [6, 4], legL = 2, legR = -2, head = 0, lean = 0, bob = 0 } = pose;
+  const { armL = [6, 4], armR = [6, 4], legL = 2, legR = -2, head = 0, lean = 0, bob = 0, sit = false } = pose;
+  const UP = sit ? 340 : 0;
   const top = l.coat ?? l.shirt;
   return (
     <g transform={`translate(${x},${y + bob}) scale(${flip ? -scale : scale},${scale}) rotate(${lean})`}>
       <ellipse cx={0} cy={6} rx={110} ry={16} fill="#000" opacity={0.18} />
       {l.cape && <path d="M-120 -720 q-40 300 -80 690 h400 q-40 -390 -80 -690z" fill={l.cape} stroke={line(l.cape)} strokeWidth={SW} />}
       {l.cape && <path d="M110 -720 q40 300 90 690 h-70 q-20 -390 -60 -690z" fill={tone(l.cape, -0.15)} />}
-      {/* legs */}
+      {!sit && <>{/* legs */}
       <g transform="translate(-40,-400)"><Leg ang={legL} pants={l.pants} shoes={l.shoes} side={-1} /></g>
       <g transform="translate(40,-400)"><Leg ang={legR} pants={l.pants} shoes={l.shoes} side={1} /></g>
       {l.sneaker && [-40, 40].map((sx) => <g key={sx} transform={`translate(${sx},-400)`}><g transform={`rotate(${sx < 0 ? legL : legR}) translate(${sx < 0 ? -4 : 4},0)`}>
@@ -141,7 +142,9 @@ export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: bo
       {/* hips: one pants piece bridging torso and both legs, so the legs never look detached */}
       <path d="M-84 -440 h168 l2 70 q0 24 -24 26 h-124 q-24 -2 -24 -26z" fill={l.pants} stroke={line(l.pants)} strokeWidth={SW} />
       <path d="M0 -400 v52" stroke={line(l.pants)} strokeWidth={SW} strokeLinecap="round" />
-      <path d="M56 -440 h28 l2 70 q0 24 -24 26 h-8z" fill={tone(l.pants, -0.14)} />
+      <path d="M56 -440 h28 l2 70 q0 24 -24 26 h-8z" fill={tone(l.pants, -0.14)} /></>}
+      <g transform={`translate(0,${UP})`}>
+      {sit && <path d="M-84 -440 h168 l2 70 q0 24 -24 26 h-124 q-24 -2 -24 -26z" fill={l.pants} stroke={line(l.pants)} strokeWidth={SW} />}
       {l.robe && <path d="M-110 -600 h220 l26 510 q0 20 -20 20 h-232 q-20 0 -20 -20z" fill={l.robe} stroke={line(l.robe)} strokeWidth={SW} />}
       {l.robe && <path d="M70 -600 h40 l26 510 q0 20 -20 20 h-30z" fill={tone(l.robe, -0.14)} />}
       {/* back arm */}
@@ -190,8 +193,19 @@ export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: bo
             fill={l.hatColor ?? "#1d1a1c"} stroke={line(l.hatColor ?? "#3a3438")} strokeWidth={SW} />
           <path d="M40 -100 q50 50 50 200 l-30 8 q10 -120 -20 -208z" fill="#000" opacity={0.25} /></g>}
       </g>
+      </g>
+      {/* sitting cross-legged on the ground: thighs out to the sides, shins crossed in front, soles showing */}
+      {sit && <g>
+        {[-1, 1].map((sd) => <rect key={sd} x={sd > 0 ? 0 : -200} y={-90} width={200} height={86} rx={40} fill={l.pants} stroke={line(l.pants)} strokeWidth={SW} />)}
+        {[-1, 1].map((sd) => (<g key={`s${sd}`} transform={`translate(${sd * 150},-30) rotate(${sd * -12})`}>
+          <rect x={-150} y={-40} width={300} height={80} rx={38} fill={tone(l.pants, sd > 0 ? -0.08 : 0)} stroke={line(l.pants)} strokeWidth={SW} transform={`translate(${-sd * 70},0)`} />
+          <g transform={`translate(${-sd * 210},4) rotate(${sd * 90})`}><path d="M-38 34 v-14 q0 -38 38 -38 q38 0 38 38 v14z" fill={l.shoes} stroke={line(l.shoes)} strokeWidth={SW} />
+            <rect x={-42} y={28} width={84} height={12} rx={6} fill={tone(l.shoes, -0.35)} />
+            {l.sneaker && <path d="M-34 20 q34 -12 68 0" stroke={l.sneaker} strokeWidth={6} fill="none" strokeLinecap="round" />}</g>
+        </g>))}
+      </g>}
       {/* front arm */}
-      <g transform="translate(104,-690)"><Arm ang={armR} sleeve={top} skin={l.skin} side={1} prop={prop} /></g>
+      <g transform={`translate(104,${-690 + UP})`}><Arm ang={armR} sleeve={top} skin={l.skin} side={1} prop={prop} /></g>
     </g>
   );
 };

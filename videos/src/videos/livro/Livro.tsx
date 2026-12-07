@@ -8,7 +8,7 @@ import { Puppet, Expr, Look } from "../medieval/Puppet";
 import { buildCards, Captions, useCaptionFont, Word } from "../medieval/Legenda";
 import { CAST, Card, Parchment, Scribble, W, H } from "../medieval/art";
 import { Book, Bag, Sparkles, Dagger, Fire, MeatStick, Icon, Panel, Bar, KNIGHT, KNIGHT2 } from "./art";
-import { FieldRich as Field, FurWolf as Wolf, Funeral } from "./world";
+import { FieldRich as Field, FurWolf as Wolf, Funeral, Lily, LayeredTree } from "./world";
 
 export const FPS = 30;
 export const LIVRO_FRAMES = 1854;
@@ -40,20 +40,17 @@ const walkPose = (t: number) => { const k = Math.sin(t * 9); return { legL: 14 *
 
 const SHOTS: Shot[] = [
   // 1 "André morreu." — the white place between worlds
-  { a: 0, push: [540, 1150, 0.05], C: ({ f, t }) => (<><Funeral t={t}>
-    <defs><clipPath id="coffinIn"><path d="M-400 -300 L-440 -70 L-370 40 H370 L440 -70 L400 -300z" /></clipPath></defs>
-    <g clipPath="url(#coffinIn)">
-      <ellipse cx={0} cy={-250} rx={210} ry={70} fill="#ffffff" stroke="#d8c8d8" strokeWidth={4} />
-      <Pup f={f} x={0} y={330} s={0.68} e="neutro" closed pose={{ bob: 0, armL: [2, 0], armR: [2, 0] }} />
-      <path d="M-360 0 q360 -40 720 0 L700 200 H-700z" fill="#e9dff0" stroke="#cdbfd6" strokeWidth={4} />
-      <path d="M-360 0 q360 -40 720 0" stroke="#c9a24a" strokeWidth={8} fill="none" />
-      <ellipse cx={-34} cy={-20} rx={30} ry={24} fill={CAST.andre.skin} stroke="#c8936c" strokeWidth={3} />
-      <ellipse cx={34} cy={-14} rx={30} ry={24} fill={CAST.andre.skin} stroke="#c8936c" strokeWidth={3} />
-      <g transform="translate(0,-10)"><path d="M0 -30 q-14 -24 6 -28 q20 0 6 28 l-2 30" fill="none" stroke="#3e7a32" strokeWidth={4} /><circle cx={0} cy={-46} r={14} fill="#f8f6f0" /></g>
-    </g></Funeral></>) },
-  // 2 "E acordou num campo..." — eyes open in the grass
-  { a: 1.76, flash: true, push: [480, 1200, 0.05], C: ({ f, t }) => (<><Field horizon={1000} blur={5} />
-    <Lying f={f} x={1010} y={1380} s={0.95} e={t < 0.25 ? "neutro" : "susto"} closed={t < 0.25} /></>) },
+  { a: 0, push: [540, 900, 0.05], C: ({ f, t }) => (<><Funeral t={t}>
+    {/* André lying in the coffin, seen from above: eyes closed, hands crossed, a lily on his chest */}
+    <Pup f={f} x={0} y={520} s={1.08} e="neutro" closed pose={{ bob: 0, armL: [8, -112], armR: [8, -112] }} />
+    <g transform="translate(-10,-150)"><path d="M0 40 q-6 -50 4 -90" stroke="#3e7a32" strokeWidth={6} fill="none" />
+      <Lily x={4} y={-40} s={0.7} /></g>
+  </Funeral></>) },
+  // 2 "E acordou num campo..." — sitting against a big tree, he opens his eyes
+  { a: 1.76, flash: true, push: [540, 1300, 0.05], C: ({ f, t }) => (<><Field horizon={1150} blur={4} />
+    <LayeredTree x={540} y={1760} s={1.55} c="#5f9a3e" t={t} seed={7} trunkH={430} girth={2.6} fruit="#d9473a" />
+    <Pup f={f} x={540} y={1800} s={0.82} e={t < 0.3 ? "neutro" : "susto"} closed={t < 0.3} seed={1}
+      pose={{ sit: true, head: t < 0.3 ? 10 : 0, armL: [18, 30], armR: [18, 30] }} /></>) },
   // 3 "...na época dos cavaleiros." — knights on the hill
   { a: 2.91, push: [540, 1100, 0.03], C: ({ f, t }) => (<><Field horizon={1250} />
     {[[300, 0], [640, 1]].map(([x, i]) => (
