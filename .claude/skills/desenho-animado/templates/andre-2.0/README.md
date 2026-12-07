@@ -43,3 +43,4 @@ são nossos). Ele substitui o boneco antigo de cabeça de feijão (`toon.ts`).
    bonecos antigos da cena 3D e aplique a mesma luz e o mesmo desfoque de fundo do plano.
 4. Siga o motor em `canal/estudo/motor.md`: um plano a cada cerca de 1,8 s, legenda palavra a palavra, cartões 2D,
    pausas na narração e música 18 dB abaixo da voz.
+- `fonts/BebasNeue-Regular.ttf` (licença OFL): copie para `videos/public/fonts/`, porque a legenda carrega a fonte de lá.
