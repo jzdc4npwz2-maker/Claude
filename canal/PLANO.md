@@ -96,3 +96,21 @@ transcrever com Scribe, rodar o `voice.py` do Vasa com TEMPO 1.1, depois `mediev
 
 **Próximos episódios (ideias para checar):** os ratos de Autun e o advogado deles; garfo, o talher "escandaloso";
 o relógio que só existia no sino da igreja; o dia em que os juízes processaram gafanhotos.
+
+## Série: "O Livro -1" (fantasia)
+André morre e acorda na época dos cavaleiros com um livro de magia de número -1, num mundo em que todo mundo que desperta
+a magia ganha um livro de 1 a 10. Estilo de RPG: telas de habilidade, itens e experiência. Mesmo motor 2D da série medieval.
+
+### Ep. 1: Bolsa Mágica (pronto)
+Arquivo: `canal/videos/03_livro_menos1_ep1.mp4` (61,8 s, 1440x2560). Código: `videos/src/videos/livro/` (composição
+`LivroEp1`), som e roteiro: `videos/audio/livro/`. Voz Kokoro (sem créditos na ElevenLabs).
+
+**Título:** Ele morreu e acordou com o livro de magia -1 📕
+
+**Descrição:**
+> Todo mundo que desperta a magia ganha um livro, de 1 a 10. O do André veio com -1. Primeira habilidade: uma bolsa mágica
+> de 100 kg. E o curso de escoteiro finalmente serviu pra alguma coisa.
+>
+> História original, animação, trilha e efeitos originais. Narração gerada com IA.
+>
+> #animação #fantasia #rpg #isekai #shorts

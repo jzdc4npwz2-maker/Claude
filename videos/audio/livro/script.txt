@@ -1,0 +1,32 @@
+0|André morreu.
+0.5|E acordou num campo... na época dos cavaleiros.
+0.35|Do lado dele, um livro.
+0.3|Na capa, um número: menos um.
+0.45|Aqui, todo mundo que desperta a magia ganha um livro.
+0.2|Com um número de um a dez.
+0.35|O dele... era menos um.
+0.45|Ele abriu.
+0.3|Habilidade inicial desbloqueada: Bolsa Mágica.
+0.25|Cem quilos de espaço.
+0.3|Ela aparece quando ele quer...
+0.15|e some quando ele quer.
+0.45|Alguns metros depois... um lobo.
+0.25|Com uma adaga cravada.
+0.3|André puxou a adaga.
+0.35|Esfolar?
+0.3|Sim.
+0.3|Carne de lobo. Couro de lobo.
+0.2|Direto pra bolsa.
+0.45|E o curso de escoteiro finalmente serviu pra alguma coisa.
+0.3|Fogo.
+0.2|Carne assada.
+0.45|De barriga cheia, ele leu mais.
+0.3|Uma seção: Manual de Sobrevivência.
+0.35|Cada monstro derrotado dá experiência...
+0.15|e itens do próprio monstro.
+0.3|Alguns deixam cair armas.
+0.15|Armaduras.
+0.15|Escudos.
+0.45|André fechou o livro.
+0.3|E dormiu.
+0.35|Amanhã... começa o primeiro dia de verdade.
