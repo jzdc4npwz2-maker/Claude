@@ -1,5 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
+import { VasaCaptioned, VASA_CAP_FRAMES } from "./videos/legenda/vasaCaps";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { EscudeiroShort, EscudeiroBG, ESC_FRAMES } from "./videos/escudeiro/Escudeiro";
 import { VasaShort, VASA_FRAMES } from "./videos/vasa/Vasa";
@@ -12,6 +13,7 @@ export const Root: React.FC = () => (
     <Composition id="EscudeiroBG" component={EscudeiroBG} durationInFrames={ESC_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CoroaP1" component={CoroaShort} durationInFrames={COROA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CoroaBG" component={CoroaBG} durationInFrames={COROA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="VasaLegendado" component={VasaCaptioned} durationInFrames={VASA_CAP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="VasaShort" component={VasaShort} durationInFrames={VASA_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
