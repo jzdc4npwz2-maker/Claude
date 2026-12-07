@@ -67,3 +67,32 @@ no melhor horário que o Metricool indicar. Só no canal do e-mail "histórias",
 8. **O homem que sobreviveu às duas bombas atômicas** (Tsutomu Yamaguchi).
 9. **O Hindenburg**: por que o dirigível pegou fogo tão rápido.
 10. **A Grande Fedentina de Londres** (1858): o cheiro do rio fez o Parlamento construir o esgoto.
+
+## Série nova: "André na Idade Média"
+O André (boneco André 2.0, de moletom, jeans e tênis) cai na Idade Média, e cada episódio conta um fato real e absurdo da
+época pelos olhos dele. Feita no motor de `canal/estudo/motor.md`: um corte a cada ~1,6 s, legenda palavra a palavra,
+cartões 2D de moldura dourada, narração com pausas e música ~16 dB abaixo da voz. Tudo em 2D vetorial (sem 3D), por
+isso cada episódio renderiza em ~2 min.
+
+### Ep. 1: O réu era um porco (pronto)
+Arquivo: `canal/videos/02_andre_medieval_ep1.mp4` (49,5 s, 1440x2560). Código: `videos/src/videos/medieval/`
+(composição `MedievalEp1`), som: `videos/audio/medieval/` (roteiro e fontes em `SCRIPT.md`).
+Voz: Kokoro pm_alex (local), porque a conta ElevenLabs estava sem créditos. Para trocar pela voz Marcio: gerar o mp3,
+transcrever com Scribe, rodar o `voice.py` do Vasa com TEMPO 1.1, depois `medieval_audio.py` e o render de novo.
+
+**Título:** Ele acordou em 1386… e o réu do tribunal era um PORCO 🐷
+
+**Descrição:**
+> Em 1386, na cidade de Falaise, na França, uma porca foi levada a julgamento, com juiz, sentença e carrasco. O recibo do
+> carrasco existe até hoje. E o André viu tudo de perto.
+>
+> Fontes: recibo do carrasco de Falaise, 9/1/1386 (Archives départementales de l'Orne); E. P. Evans, "The Criminal
+> Prosecution and Capital Punishment of Animals" (1906); P. Friedland, "Seeing Justice Done" (2012).
+> André é um personagem fictício; os fatos são reais. Narração gerada com IA. Animação, trilha e efeitos originais.
+>
+> #historia #idademedia #curiosidades #shorts #desenhoanimado
+
+**Tags:** idade média, julgamento de animais, porca de falaise, história, curiosidades, desenho animado, história animada, fatos históricos, andré na idade média
+
+**Próximos episódios (ideias para checar):** os ratos de Autun e o advogado deles; garfo, o talher "escandaloso";
+o relógio que só existia no sino da igreja; o dia em que os juízes processaram gafanhotos.

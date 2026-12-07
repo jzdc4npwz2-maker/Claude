@@ -7,6 +7,7 @@ import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { EscudeiroShort, EscudeiroBG, ESC_FRAMES } from "./videos/escudeiro/Escudeiro";
 import { VasaShort, VASA_FRAMES } from "./videos/vasa/Vasa";
 import { CoroaShort, CoroaBG, COROA_FRAMES } from "./videos/coroa/Coroa";
+import { MedievalShort, MEDIEVAL_FRAMES } from "./videos/medieval/Medieval";
 import { DiarioShort, DiarioBG, DIARIO_FRAMES } from "./videos/diario/Diario";
 // Cada desenho novo: copie templates/pisa/ para src/videos/<nome>/, renomeie e registre aqui.
 export const Root: React.FC = () => (
@@ -24,5 +25,6 @@ export const Root: React.FC = () => (
     <Composition id="NoNavio1" component={NoNavio1} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="NoNavio2" component={NoNavio2} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="VasaShort" component={VasaShort} durationInFrames={VASA_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="MedievalEp1" component={MedievalShort} durationInFrames={MEDIEVAL_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
