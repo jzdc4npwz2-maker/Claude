@@ -44,7 +44,7 @@ const Arm: React.FC<{ ang: [number, number]; sleeve: string; skin: string; side:
 
 const Leg: React.FC<{ ang: number; pants: string; shoes: string; side: 1 | -1 }> = ({ ang, pants, shoes, side }) => (
   <g transform={`rotate(${ang})`}>
-    <Limb w={70} h={330} fill={pants} r={14} />
+    <Limb w={78} h={340} fill={pants} r={12} />
     {/* shoe seen from the front: toe dome, darker sole, small toe highlight */}
     <g transform={`translate(${side * 4},0)`}>
       <path d="M-43 372 v-20 q0 -38 43 -38 q43 0 43 38 v20z" fill={shoes} stroke={line(shoes)} strokeWidth={SW} />
@@ -122,8 +122,12 @@ export const Puppet: React.FC<{ look: Look; pose?: Pose; expr?: Expr; blink?: bo
     <g transform={`translate(${x},${y + bob}) scale(${flip ? -scale : scale},${scale}) rotate(${lean})`}>
       <ellipse cx={0} cy={6} rx={110} ry={16} fill="#000" opacity={0.18} />
       {/* legs */}
-      <g transform="translate(-38,-390)"><Leg ang={legL} pants={l.pants} shoes={l.shoes} side={-1} /></g>
-      <g transform="translate(38,-390)"><Leg ang={legR} pants={l.pants} shoes={l.shoes} side={1} /></g>
+      <g transform="translate(-40,-400)"><Leg ang={legL} pants={l.pants} shoes={l.shoes} side={-1} /></g>
+      <g transform="translate(40,-400)"><Leg ang={legR} pants={l.pants} shoes={l.shoes} side={1} /></g>
+      {/* hips: one pants piece bridging torso and both legs, so the legs never look detached */}
+      <path d="M-84 -440 h168 l2 70 q0 24 -24 26 h-124 q-24 -2 -24 -26z" fill={l.pants} stroke={line(l.pants)} strokeWidth={SW} />
+      <path d="M0 -400 v52" stroke={line(l.pants)} strokeWidth={SW} strokeLinecap="round" />
+      <path d="M56 -440 h28 l2 70 q0 24 -24 26 h-8z" fill={tone(l.pants, -0.14)} />
       {/* back arm */}
       <g transform="translate(-104,-690)"><Arm ang={armL} sleeve={top} skin={l.skin} side={-1} /></g>
       {/* torso */}
