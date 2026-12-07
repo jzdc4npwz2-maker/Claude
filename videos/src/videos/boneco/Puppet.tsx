@@ -45,8 +45,13 @@ const Arm: React.FC<{ ang: [number, number]; sleeve: string; skin: string; side:
 const Leg: React.FC<{ ang: number; pants: string; shoes: string; side: 1 | -1 }> = ({ ang, pants, shoes, side }) => (
   <g transform={`rotate(${ang})`}>
     <Limb w={70} h={330} fill={pants} r={14} />
-    <path d={`M${-38} 318 h76 q${side > 0 ? 34 : 4} 0 ${side > 0 ? 34 : 4} 26 v18 h-${side > 0 ? 110 : 80} v-18 q0 -26 0 -26z`}
-      transform={side < 0 ? "translate(-30,0)" : ""} fill={shoes} stroke={line(shoes)} strokeWidth={SW} />
+    {/* shoe seen from the front: toe dome, darker sole, small toe highlight */}
+    <g transform={`translate(${side * 4},0)`}>
+      <path d="M-43 372 v-20 q0 -38 43 -38 q43 0 43 38 v20z" fill={shoes} stroke={line(shoes)} strokeWidth={SW} />
+      <path d="M18 330 q22 8 24 30 v12 h-14 q2 -26 -10 -42z" fill={tone(shoes, -0.18)} />
+      <ellipse cx={-14} cy={334} rx={13} ry={6} fill={tone(shoes, 0.22)} opacity={0.8} />
+      <rect x={-46} y={366} width={92} height={11} rx={5} fill={tone(shoes, -0.35)} />
+    </g>
   </g>
 );
 
