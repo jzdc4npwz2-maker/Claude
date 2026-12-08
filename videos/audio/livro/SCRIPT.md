@@ -5,5 +5,5 @@ História do usuário (fantasia): André morre e acorda num campo na época dos 
 com uma adaga cravada, esfola, guarda carne e couro, faz fogo com o que aprendeu no escoteiro, assa a carne, lê o
 Manual de Sobrevivência (monstro derrotado dá experiência e itens; alguns deixam cair armas, armaduras e escudos) e dorme.
 
-Voz: Kokoro pm_alex (local), `script.txt` → `voice.py` → `voice.wav` + `words.json`. Som: `livro_audio.py` → `mix.wav`.
+Voz: Kokoro, mistura 70 % pm_alex + 30 % am_onyx (local), `voice_onyx.py` (cada frase ajustada ao tempo de `words.json`) → `voice.wav`
 Imagem: `videos/src/videos/livro/` (composição `LivroEp1`), 33 planos, 61,8 s.
