@@ -9,7 +9,7 @@ import { buildCards, Captions, useCaptionFont, Word } from "../medieval/Legenda"
 import { CAST, Card, Parchment, Scribble, W, H } from "../medieval/art";
 import { Book, Bag, Sparkles, Dagger, Fire, MeatStick, Icon, Panel, Bar, KNIGHT, KNIGHT2 } from "./art";
 import { FurWolf as Wolf, Funeral, Lily } from "./world";
-import { View3D, has3D, pin, CAM3 } from "./three/scene3d";
+import { View3D, has3D, pin, project, CAM3 } from "./three/scene3d";
 
 export const FPS = 30;
 export const LIVRO_FRAMES = 1854;
@@ -43,6 +43,7 @@ const TINT: Record<string, string> = {
   day: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0",
   forest: "0.9 0 0 0 0  0 0.95 0 0 0.01  0 0 0.9 0 0.01  0 0 0 1 0",
   dusk: "1.0 0 0 0 0.03  0 0.82 0 0 0  0 0 0.72 0 0.02  0 0 0 1 0",
+  chapel: "1.02 0 0 0 0.02  0 0.95 0 0 0.01  0 0 0.86 0 0  0 0 0 1 0",
   night: "0.95 0 0 0 0.02  0 0.6 0 0 0  0 0 0.42 0 0.03  0 0 0 1 0",
 };
 const Lit: React.FC<{ i: number; children: React.ReactNode }> = ({ i, children }) => <g filter={`url(#tint-${CAM3[i]?.light ?? "day"})`}>{children}</g>;
@@ -51,12 +52,15 @@ const walkPose = (t: number) => { const k = Math.sin(t * 9); return { legL: 14 *
 
 const SHOTS: Shot[] = [
   // 1 "André morreu." — the white place between worlds
-  { a: 0, push: [540, 900, 0.05], C: ({ f, t }) => (<><Funeral t={t}>
-    {/* André lying in the coffin, seen from above: eyes closed, hands crossed, a lily on his chest */}
-    <Pup f={f} x={0} y={520} s={1.08} e="neutro" closed pose={{ bob: 0, armL: [8, -112], armR: [8, -112] }} />
-    <g transform="translate(-10,-150)"><path d="M0 40 q-6 -50 4 -90" stroke="#3e7a32" strokeWidth={6} fill="none" />
-      <Lily x={4} y={-40} s={0.7} /></g>
-  </Funeral></>) },
+  { a: 0, C: ({ f, lf }) => {
+    // André lies in the 3D coffin (head to -z): feet and crown projected, the upright puppet reads as lying seen from above
+    const [hx, hy] = project(0, lf, [0, 0.72, -0.86]), [fx, fy] = project(0, lf, [0, 0.72, 0.84]), s = (fy - hy) / 1000;
+    return (<Lit i={0}><g transform={`translate(${fx},${fy}) rotate(${(Math.atan2(fx - hx, fy - hy) * -180) / Math.PI}) scale(${s}) translate(${-fx},${-fy})`}>
+      <Pup f={f} x={fx} y={fy} s={1} e="neutro" closed pose={{ bob: 0, armL: [8, -112], armR: [8, -112] }} />
+      <g transform={`translate(${fx + 30},${fy - 520})`}><path d="M0 40 q-6 -50 4 -90" stroke="#3e7a32" strokeWidth={6} fill="none" />
+        <Lily x={4} y={-40} s={0.7} /></g>
+    </g></Lit>);
+  } },
   // 2 "E acordou num campo..." — sitting against a big tree, he opens his eyes
   { a: 1.76, flash: true, C: ({ f, t, lf }) => { const a = pin(1, lf, 0.15, 0.95); return (<Lit i={1}>
     <Pup f={f} x={a.x} y={a.y} s={a.s} e={t < 0.3 ? "neutro" : "susto"} closed={t < 0.3} seed={1}

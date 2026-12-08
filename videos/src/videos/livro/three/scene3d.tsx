@@ -21,7 +21,7 @@ export type V3 = [number, number, number];
 type C3 = [number, number, number];
 
 // ---------------- light presets (on-screen targets; shade.ts two-tone) ----------------
-export type LightName = "dawn" | "day" | "forest" | "dusk" | "night";
+export type LightName = "dawn" | "day" | "forest" | "dusk" | "night" | "chapel";
 type Light = {
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number; bounce: C3; sat: number;
   sky: string[]; skyE: number[]; fog: string; fogNear: number; fogFar: number;
@@ -48,6 +48,12 @@ export const LIGHT: Record<LightName, Light> = {
     sky: ["#ffc47c", "#f7ae78", "#e8967c", "#c4848e", "#6a5f8a"], skyE: [0, 4, 10, 20, 40], fog: "#e8a888", fogNear: 40, fogFar: 420,
     sunCol: "#ffab5e", sunI: 5, disc: true, stars: false, cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" }, grade: "golden",
   },
+  // the wake: warm window light from high up, candle-warm shade, the room fading into dusk beyond the pews
+  chapel: {
+    lit: [1.55, 1.36, 1.1], shade: [0.3, 0.25, 0.32], lift: [0.04, 0.03, 0.06], lambert: 0.4, sideK: 0.84, term: 0.18, bounce: [0.03, 0.02, 0.01], sat: 1.04,
+    sky: ["#4a3a36", "#3e302e", "#322626", "#281e1e", "#1e1616"], skyE: [0, 4, 12, 24, 50], fog: "#3a2c2a", fogNear: 7, fogFar: 26,
+    sunCol: "#ffe8c4", sunI: 2.6, disc: false, stars: false, cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" }, grade: "golden",
+  },
   // night by the fire: the "sun" is the firelight (warm, low, from the fire's side), shadow tone = moonlit blue
   night: {
     lit: [1.95, 0.98, 0.42], shade: [0.075, 0.095, 0.21], lift: [0.02, 0.03, 0.09], lambert: 0.55, sideK: 0.85, term: 0.25, bounce: [0.02, 0.01, 0], sat: 1.0,
@@ -65,6 +71,7 @@ const MEADOW_WIDE: Cam3 = { place: "meadow", light: "dawn", pos: [6.5, 1.5, 9.5]
 const CLEAR_BLUR: Cam3 = { place: "clearing", light: "forest", pos: [0.5, 1.6, 7], look: [0, 1.2, -6], fov: 46, az: 160, el: 38, cInf: 18, focus: [0, 1, 4] };
 const CAMP_BLUR: Cam3 = { place: "camp", light: "night", pos: [2.5, 1.3, 4.5], look: [-0.5, 0.6, -1], fov: 46, az: -60, el: 14, cInf: 20, focus: [0, 0.5, 2.5], fire: true };
 export const CAM3: Record<number, Cam3> = {
+  0: { place: "chapel", light: "chapel", pos: [0, 3.9, 1.9], look: [0, 0.6, -0.15], fov: 44, az: -140, el: 58, cInf: 14, focus: [0, 0.75, 0], rate: 0.004 },
   1: { place: "meadow", light: "dawn", pos: [2.6, 1.25, 9.5], look: [0.4, 3.0, 0], fov: 52, az: -125, el: 18, cInf: 9, focus: [0.15, 0.8, 0.85], rate: 0.004 },
   2: { place: "road", light: "day", pos: [0.6, 1.7, 22], look: [-1, 5, -60], fov: 42, az: 60, el: 38, cInf: 3, focus: [0, 1, 14], rate: 0.002 },
   3: { place: "meadow", rel: true, light: "dawn", pos: [1.7, 0.55, 2.1], look: [1.15, 0.03, 1.2], fov: 38, az: 160, el: 40, cInf: 18, focus: [1.15, 0.05, 1.2], rate: 0.004 },
@@ -215,7 +222,7 @@ export class World {
       m.position.copy(cam.position).addScaledVector(a, d); m.position.y = cam.position.y + 160 + (k % 4) * 70;
       m.lookAt(cam.position);
       const mat = m.material as THREE.MeshBasicMaterial; mat.map = cloudHD(k % 4, L.cloud); mat.color.setScalar(L.stars ? 0.5 : 1.08); mat.opacity = L.stars ? 0.35 : 1;
-      m.visible = c.light !== "forest";
+      m.visible = c.light !== "forest" && c.light !== "chapel";
     });
     // place animation (flags, windmill, mist, motes, fire)
     const P = this.places[c.place];

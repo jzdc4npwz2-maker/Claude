@@ -4,17 +4,18 @@
 //   trail    - a forest path between firs and oaks, ferns, roots, shafts of light through green haze
 //   clearing - a dark clearing: mossy rocks, a fallen log, mushrooms, ferns all round (the wolf)
 //   camp     - a clearing on the forest edge above the valley: fire ring, logs, the castle lit at night
+//   chapel   - André's wake: an open coffin on a draped bier, candles, lilies and roses, pews, light from a high window
 // Coordinates are local to each place (camera mostly looks towards -z); places sit far apart on the x axis.
 import * as THREE from "three";
 import { barkMat, Batch, V, U, R, at, fbm, noise3, paint, flat, col, vcol, lumpy, tube, oak, birch, fir, bush, rock, log, mushroom, fern,
   tuftGeo, flowerGeo, scatter, LEAF, Leaf } from "./geo";
-import { rng, ctex, rep, facadeHD, roofHD } from "./paint";
+import { rng, ctex, rep, facadeHD, roofHD, stoneHD } from "./paint";
 import { NOINK } from "./ink";
 
 /** where the 3D props lie (local place coordinates) */
 export const BOOK_MEADOW: [number, number, number] = [1.15, 1.2, -0.35], BOOK_CAMP: [number, number, number] = [-1.0, 1.9, 0.5];
-export type PlaceName = "meadow" | "road" | "trail" | "clearing" | "camp";
-export const PLACE_X: Record<PlaceName, number> = { meadow: 0, road: 3000, trail: 6000, clearing: 9000, camp: 12000 };
+export type PlaceName = "meadow" | "road" | "trail" | "clearing" | "camp" | "chapel";
+export const PLACE_X: Record<PlaceName, number> = { meadow: 0, road: 3000, trail: 6000, clearing: 9000, camp: 12000, chapel: 15000 };
 export type Place = { name: PlaceName; group: THREE.Group; ground: (x: number, z: number) => number; anim: ((f: number, cam: THREE.Camera) => void)[] };
 
 // ---------------- shared textures / materials ----------------
@@ -296,10 +297,20 @@ const road = (): Place => {
     const k = Math.floor((x + z * 0.35) / 24) + Math.floor((z - x * 0.2) / 30) * 3;
     return ((k % 4) + 4) % 4;
   };
+  const FR: [number, number][] = [[4.5, 30], [4, 14], [3.6, 2], [5, -10], [8, -22]], FL: [number, number][] = [[-3.8, 26], [-3.6, 10], [-4.2, -4], [-5, -14]];
+  // x of a fence line at depth z (clamped to its ends)
+  const fx = (pts: [number, number][], z: number) => {
+    if (z >= pts[0][1]) return pts[0][0];
+    for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; if (z >= bz) return ax + (bx - ax) * (az - z) / (az - bz); }
+    return pts[pts.length - 1][0];
+  };
+  // wheat only grows inside the fenced fields, never between the fences and the road
+  const fenced = (x: number, z: number) => distPath(ROAD, x, z) > 2.8 && (x > 0 ? x > fx(FR, z) + 0.7 : x < fx(FL, z) - 0.7);
   G.add(groundMesh(h, (x, z, y) => {
     const dr = distPath(ROAD, x, z), n = fbm(x * 0.1, 3, z * 0.1);
     if (dr < 1.9) return lerpC(C("#b08a5c"), C("#d6b484"), 0.5 + n + (dr < 0.5 ? -0.2 : 0));
     if (dr < 2.6) return lerpC(C("#8c9a4a"), C("#b8a46a"), 0.5 + n);
+    if (!fenced(x, z)) return lerpC(C("#5f9a3c"), C("#8cc45a"), 0.5 + n);
     const fk = field(x, z);
     const base = fk === 0 || fk === 2 ? lerpC(C("#c8a24a"), C("#ecd07a"), 0.5 + n) : fk === 1 ? lerpC(C("#5f9a3c"), C("#8cc45a"), 0.5 + n) : lerpC(C("#7a6040"), C("#9a7c52"), 0.5 + n);
     return y > 18 ? lerpC(base, C("#6f9a4a"), 0.5) : base;
@@ -308,8 +319,7 @@ const road = (): Place => {
   anim.push(flags(G, [[-2 + 3 * 1.25, h(-2, -110) + 33, -113.7, "#c23a34"], [-2 - 15, h(-2, -110) + 16, -122.5, "#2f5aa8"], [-2 + 15, h(-2, -110) + 16, -122.5, "#2f5aa8"]]));
   anim.push(windmill(b, G, 34, h(34, -60), -60));
   cottage(b, 12, h(12, -8), -8, -0.4, 1); cottage(b, -12, h(-12, -18), -18, 0.5, 2); cottage(b, 16, h(16, -26), -26, -0.2, 3);
-  fence(b, h, [[4.5, 30], [4, 14], [3.6, 2], [5, -10], [8, -22]]);
-  fence(b, h, [[-3.8, 26], [-3.6, 10], [-4.2, -4], [-5, -14]]);
+  fence(b, h, FR); fence(b, h, FL);
   for (const [x, z, ry] of [[9, 12, 0.3], [11, 15, 1.2], [-9, 4, 0.8], [22, -6, 0.1]] as const) hay(b, x, h(x, z), z, ry);
   const r = rng(8);
   for (let i = 0; i < 26; i++) { const x = U(r, -70, 70), z = U(r, -80, 30); if (distPath(ROAD, x, z) > 8 && Math.hypot(x - 12, z + 8) > 8 && Math.hypot(x + 12, z + 18) > 8) oak(b, x, h(x, z), z, U(r, 0.9, 1.3), 700 + i, r() < 0.3 ? LEAF.autumn : LEAF.oak); }
@@ -317,8 +327,8 @@ const road = (): Place => {
   treeLine(G, h, [-260, 260, -330, -150], 1300, 12, LEAF.forest);
   mountains(b, [[-200, -520, 150, 210], [60, -600, 190, 280], [260, -540, 150, 200]]);
   // wheat and grass cover
-  scatter(G, tuftGeo(["#8a6a2a", "#d4ac4a", "#f4dc8a"]), grassMat(), 14000, [-40, 40, -60, 40], h, (x, z) => (distPath(ROAD, x, z) < 2.8 ? 0 : field(x, z) % 2 === 0 ? 1 : 0.05), 41, [1.6, 2.4], NOINK);
-  scatter(G, tuftGeo(), grassMat(), 6000, [-30, 30, -50, 40], h, (x, z) => { const d = distPath(ROAD, x, z); return d < 1.6 ? 0.05 : d < 3.2 ? 1 : field(x, z) === 1 ? 0.8 : 0; }, 42, [0.9, 1.5], NOINK);
+  scatter(G, tuftGeo(["#8a6a2a", "#d4ac4a", "#f4dc8a"]), grassMat(), 14000, [-40, 40, -60, 40], h, (x, z) => (!fenced(x, z) ? 0 : field(x, z) % 2 === 0 ? 1 : 0.05), 41, [1.6, 2.4], NOINK);
+  scatter(G, tuftGeo(), grassMat(), 6000, [-30, 30, -50, 40], h, (x, z) => { const d = distPath(ROAD, x, z); return d < 1.6 ? 0.05 : !fenced(x, z) ? 0.7 : field(x, z) === 1 ? 0.8 : 0; }, 42, [0.9, 1.5], NOINK);
   for (const [c, n, s] of [["#e84a3a", 600, 51], ["#f8f4ea", 300, 52], ["#8fb4f4", 200, 53]] as const)
     scatter(G, flowerGeo(c, "#2a2a2a"), grassMat(), n, [-20, 20, -40, 30], h, (x, z) => (distPath(ROAD, x, z) > 2.4 ? 0.6 : 0), s, [1, 1.3], NOINK);
   b.build(G);
@@ -447,8 +457,110 @@ const camp = (): Place => {
   return { name: "camp", group: G, ground: h, anim };
 };
 
+// ================= CHAPEL: André's wake (open coffin seen from above) =================
+const satinTex = () => ctex("satin", 512, 1024, (g) => {
+  g.fillStyle = "#f6eef2"; g.fillRect(0, 0, 512, 1024);
+  // tufted satin: diamond quilting with a button at each crossing, soft folds between
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 6; c++) {
+    const x = (c + (r % 2) * 0.5) * 96, y = r * 96;
+    const gr = g.createRadialGradient(x, y, 4, x, y, 60); gr.addColorStop(0, "rgba(150,110,140,0.35)"); gr.addColorStop(1, "rgba(150,110,140,0)");
+    g.fillStyle = gr; g.fillRect(x - 60, y - 60, 120, 120);
+    g.strokeStyle = "rgba(190,160,185,0.55)"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x - 48, y - 48); g.lineTo(x, y); g.lineTo(x + 48, y - 48); g.stroke();
+    g.fillStyle = "#d9bfd3"; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
+  }
+});
+const runnerTex = () => ctex("runner", 256, 1024, (g) => {
+  g.fillStyle = "#7a1e2c"; g.fillRect(0, 0, 256, 1024);
+  g.fillStyle = "#c9a24a"; g.fillRect(14, 0, 10, 1024); g.fillRect(232, 0, 10, 1024);
+  g.strokeStyle = "rgba(201,162,74,0.55)"; g.lineWidth = 3;
+  for (let y = 40; y < 1024; y += 128) { g.beginPath(); g.moveTo(128, y); g.lineTo(168, y + 40); g.lineTo(128, y + 80); g.lineTo(88, y + 40); g.closePath(); g.stroke(); }
+});
+const chapel = (): Place => {
+  const G = new THREE.Group(), b = new Batch(), soft = new Batch(), anim: Place["anim"] = [];
+  const h = () => 0;
+  // stone floor and the red runner along the aisle
+  const floorT = rep(stoneHD("chapelFloor", ["#b9aea4", "#aea296", "#c4b9ae", "#a69a8e"], "#7d7268"), 4, 4);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 32).rotateX(-Math.PI / 2), vcol("chapelFloor", { map: floorT }));
+  flat(floor.geometry, "#ffffff"); floor.receiveShadow = true; G.add(floor);
+  const run = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 32).rotateX(-Math.PI / 2), vcol("runner", { map: rep(runnerTex(), 1, 10) }));
+  flat(run.geometry, "#ffffff"); run.position.y = 0.006; run.receiveShadow = true; G.add(run);
+  // bier: a dark wooden stand under a deep purple pall with a gold hem
+  b.add(flat(new THREE.BoxGeometry(1.0, 0.5, 2.25), "#3e2618"), vcol(), at(0, 0.25, 0));
+  b.add(flat(new THREE.BoxGeometry(1.12, 0.06, 2.36), "#3a1d3e"), vcol(), at(0, 0.53, 0));
+  for (const sd of [-1, 1]) b.add(flat(new THREE.BoxGeometry(0.02, 0.32, 2.36), "#3a1d3e"), vcol(), at(sd * 0.57, 0.38, 0));
+  for (const sd of [-1, 1]) b.add(flat(new THREE.BoxGeometry(0.03, 0.04, 2.38), "#c9a24a"), vcol(), at(sd * 0.575, 0.22, 0));
+  // coffin: tapered six-sided box (head to -z), walls with a hole, satin floor, pillow, gold handles
+  const Y0 = 0.56, D = 0.38;
+  const out: [number, number][] = [[-0.27, 1.02], [0.27, 1.02], [0.42, 0.62], [0.25, -1.02], [-0.25, -1.02], [-0.42, 0.62]];
+  const inn = out.map(([x, y]) => [x * 0.84, y * 0.95] as [number, number]);
+  const shape = new THREE.Shape(out.map(([x, y]) => new THREE.Vector2(x, y)));
+  shape.holes.push(new THREE.Path(inn.map(([x, y]) => new THREE.Vector2(x, y)).reverse()));
+  const walls = new THREE.ExtrudeGeometry(shape, { depth: D, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 1 }).rotateX(-Math.PI / 2);
+  paint(walls, (q, n) => n.y > 0.7 ? lerpC(C("#6a3c22"), C("#84502e"), 0.5 + noise3(q.x * 9, 0, q.z * 3)) : lerpC(C("#4a2816"), C("#643a22"), 0.5 + 0.6 * noise3(q.x * 2, q.y * 30, q.z * 2)));
+  b.add(walls, vcol(), at(0, Y0, 0));
+  const base = new THREE.ShapeGeometry(new THREE.Shape(out.map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(-Math.PI / 2);
+  b.add(flat(base, "#4a2a1a"), vcol(), at(0, Y0 + 0.005, 0));
+  const satin = new THREE.ShapeGeometry(new THREE.Shape(inn.map(([x, y]) => new THREE.Vector2(x, y)))).rotateX(-Math.PI / 2);
+  { const uv = satin.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 1.4 + 0.5, uv.getY(k) * 0.55 + 0.5); }
+  const satinM = new THREE.Mesh(flat(satin, "#ffffff"), vcol("satin", { map: satinTex() })); satinM.position.y = Y0 + 0.06; satinM.receiveShadow = true; G.add(satinM);
+  // the satin lining rises up the inner walls
+  for (let k = 0; k < inn.length; k++) {
+    const [ax, ay] = inn[k], [bx, by] = inn[(k + 1) % inn.length], L = Math.hypot(bx - ax, by - ay);
+    const g = flat(new THREE.PlaneGeometry(L, D - 0.05), "#efe2ea");
+    const m = new THREE.Matrix4().makeRotationY(Math.atan2(-(by - ay), bx - ax)).setPosition((ax + bx) / 2, Y0 + 0.06 + (D - 0.05) / 2, -(ay + by) / 2);
+    soft.add(g, vcol("lining", { side: THREE.DoubleSide }), m);
+  }
+  b.add(paint(lumpy(0.2, 31, 0.06, 3, 1.2, 0.35), () => C("#fbf6f8")), vcol(), new THREE.Matrix4().compose(V(0, Y0 + 0.1, -0.8), new THREE.Quaternion(), V(1.15, 1, 0.55)));
+  for (const zz of [-0.45, 0.1, 0.65]) for (const sd of [-1, 1]) {
+    const fx = (z: number) => { const y = -z; return y > 0.62 ? 0.27 + (0.42 - 0.27) * (1.02 - y) / 0.4 : 0.25 + (0.42 - 0.25) * (y + 1.02) / 1.64; };
+    b.add(flat(new THREE.BoxGeometry(0.03, 0.05, 0.16), "#d8b058"), vcol(), at(sd * (fx(zz) + 0.03), Y0 + 0.2, zz));
+  }
+  // candle stands at the four corners: gold stem, white candle, a living flame and its glow
+  const flames: THREE.Mesh[] = [], glows: THREE.Mesh[] = [];
+  for (const [x, z] of [[-0.95, -1.05], [0.95, -1.05], [-0.95, 1.05], [0.95, 1.05]]) {
+    b.add(flat(new THREE.CylinderGeometry(0.16, 0.2, 0.06, 18), "#a8842e"), vcol(), at(x, 0.03, z));
+    b.add(flat(new THREE.CylinderGeometry(0.03, 0.035, 1.05, 10), "#c9a24a"), vcol(), at(x, 0.58, z));
+    b.add(flat(new THREE.CylinderGeometry(0.1, 0.05, 0.06, 16), "#d8b058"), vcol(), at(x, 1.12, z));
+    b.add(flat(new THREE.CylinderGeometry(0.045, 0.045, 0.3, 14), "#f8f2e2"), vcol(), at(x, 1.3, z));
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.2).translate(0, 0.09, 0), additive(flameTex(flames.length % 3), "#ffffff", 1));
+    fl.position.set(x, 1.46, z); fl.layers.set(NOINK); fl.renderOrder = 7; G.add(fl); flames.push(fl);
+    const gw = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), additive(glowTex(), "#ffb060", 0.45));
+    gw.position.set(x, 1.52, z); gw.layers.set(NOINK); gw.renderOrder = 6; G.add(gw); glows.push(gw);
+  }
+  anim.push((f, cam) => {
+    flames.forEach((m, k) => { m.quaternion.copy(cam.quaternion); const s = 1 + 0.15 * Math.sin(f * 0.8 + k * 2.1); m.scale.set(1 / Math.sqrt(s), s, 1); });
+    glows.forEach((m, k) => { m.quaternion.copy(cam.quaternion); (m.material as THREE.MeshBasicMaterial).opacity = 0.4 + 0.06 * Math.sin(f * 0.6 + k); });
+  });
+  // flowers: bouquets of lilies and roses along both sides and a wreath on a stand at the feet
+  const r = rng(61);
+  const bouquet = (x: number, y: number, z: number, s: number) => {
+    b.add(paint(lumpy(0.22 * s, 400 + Math.floor(x * 10 + z * 7), 0.25, 2, 2, 0.7), (q) => lerpC(C("#2f5a26"), C("#5f8a3a"), 0.5 + noise3(q.x * 8, q.y * 8, q.z * 8))), vcol(), at(x, y, z));
+    for (let i = 0; i < 9; i++) {
+      const a = r() * Math.PI * 2, rr = U(r, 0.04, 0.2) * s, white = r() < 0.55;
+      const fg = paint(lumpy((white ? 0.045 : 0.05) * s, 500 + i, 0.3, 1, 3), () => C(white ? "#f6f2e6" : r() < 0.5 ? "#c0303a" : "#e2607e"));
+      b.add(fg, vcol("petal", { side: THREE.DoubleSide }), at(x + Math.cos(a) * rr, y + 0.12 * s + U(r, 0, 0.06), z + Math.sin(a) * rr, r() * 6));
+    }
+  };
+  for (const [x, z] of [[-0.82, -0.5], [0.82, -0.3], [-0.82, 0.4], [0.82, 0.55], [-0.6, -1.45], [0.6, -1.45]]) bouquet(x, 0.15, z, 1.1);
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; bouquet(Math.cos(a) * 0.32, 0.95 + Math.sin(a) * 0.28, 1.55, 0.55); }
+  b.add(flat(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 8), "#5a3a22"), vcol(), at(0, 0.5, 1.6));
+  // pews and columns either side of the aisle, the far wall with a tall window
+  for (let k = -3; k <= 4; k++) for (const sd of [-1, 1]) {
+    const z = k * 1.3 + 0.4; if (Math.abs(z) < 1.9) continue;
+    b.add(flat(new THREE.BoxGeometry(2.6, 0.08, 0.45), "#6a4228"), vcol(), at(sd * 2.6, 0.45, z));
+    b.add(flat(new THREE.BoxGeometry(2.6, 0.5, 0.06), "#5a3620"), vcol(), at(sd * 2.6, 0.75, z + 0.22));
+    for (const ex of [-1.25, 1.25]) b.add(flat(new THREE.BoxGeometry(0.08, 0.9, 0.5), "#4e2e1a"), vcol(), at(sd * 2.6 + ex, 0.45, z));
+  }
+  for (const z of [-4, 0, 4]) for (const sd of [-1, 1]) b.add(paint(new THREE.CylinderGeometry(0.32, 0.36, 7, 16), (q) => lerpC(C("#b4a898"), C("#d4c8b8"), 0.5 + noise3(q.x * 3, q.y * 2, q.z * 3))), vcol(), at(sd * 4.6, 3.5, z));
+  anim.push(rays(G, [[-1.8, 3.2, -1.0, 1.4, 7], [-0.6, 3.4, -0.4, 1.0, 7], [0.8, 3.0, 0.4, 1.2, 7]], "#fff0c8", 0.16));
+  anim.push(motes(G, V(0, 0.8, 0), [2.4, 2.2, 2.4], 40, "#fff2cc", 0.025, 63));
+  void soft; b.build(G); soft.build(G, false);
+  return { name: "chapel", group: G, ground: h, anim };
+};
+
 export const buildPlaces = (): Record<PlaceName, Place> => {
-  const out = { meadow: meadow(), road: road(), trail: trail(), clearing: clearing(), camp: camp() };
+  const out = { meadow: meadow(), road: road(), trail: trail(), clearing: clearing(), camp: camp(), chapel: chapel() };
   for (const p of Object.values(out)) p.group.position.x = PLACE_X[p.name];
   return out;
 };

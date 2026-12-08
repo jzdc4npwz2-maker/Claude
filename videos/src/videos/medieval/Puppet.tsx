@@ -33,16 +33,25 @@ const Limb: React.FC<{ w: number; h: number; fill: string; r?: number }> = ({ w,
   </g>
 );
 
-const Arm: React.FC<{ ang: [number, number]; sleeve: string; skin: string; side: 1 | -1; prop?: React.ReactNode }> = ({ ang, sleeve, skin, side, prop }) => (
-  <g transform={`rotate(${-ang[0] * side})`}>
-    <Limb w={50} h={150} fill={sleeve} />
-    <g transform={`translate(0,138) rotate(${-ang[1] * side})`}>
-      <Limb w={46} h={130} fill={sleeve} />
-      <ellipse cx={0} cy={140} rx={25} ry={27} fill={skin} stroke={line(skin)} strokeWidth={SW} />
-      {prop && <g transform={`translate(0,140) rotate(${(ang[0] + ang[1]) * side})`}>{prop}</g>}
+// One continuous sleeve from shoulder to wrist (outline stroke under a fill stroke, round joins), so the elbow and the
+// shoulder bend without a seam. ang = [shoulder, elbow] in degrees, mirrored by side.
+const Arm: React.FC<{ ang: [number, number]; sleeve: string; skin: string; side: 1 | -1; prop?: React.ReactNode }> = ({ ang, sleeve, skin, side, prop }) => {
+  const r0 = (-ang[0] * side * Math.PI) / 180, r1 = (-(ang[0] + ang[1]) * side * Math.PI) / 180;
+  const dir = (r: number, L: number) => [-Math.sin(r) * L, Math.cos(r) * L];
+  const [ex, ey] = dir(r0, 138), [fx, fy] = dir(r1, 128), hx = ex + fx * 140 / 128, hy = ey + fy * 140 / 128;
+  const d = `M0 0 L${ex} ${ey} L${ex + fx} ${ey + fy}`;
+  const [sx, sy] = dir(r0 - Math.PI / 2, 1), [tx, ty] = dir(r1 - Math.PI / 2, 1); // perpendiculars, for the shaded side
+  const shade = `M${12 * sx} ${12 * sy + 10} L${ex + 12 * sx} ${ey + 12 * sy} L${ex + fx + 11 * tx} ${ey + fy + 11 * ty}`;
+  return (
+    <g>
+      <path d={d} fill="none" stroke={line(sleeve)} strokeWidth={48 + 2 * SW} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={sleeve} strokeWidth={48} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={shade} fill="none" stroke={tone(sleeve, -0.14)} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
+      <ellipse cx={hx} cy={hy} rx={25} ry={27} fill={skin} stroke={line(skin)} strokeWidth={SW} />
+      {prop && <g transform={`translate(${hx},${hy})`}>{prop}</g>}
     </g>
-  </g>
-);
+  );
+};
 
 const Leg: React.FC<{ ang: number; pants: string; shoes: string; side: 1 | -1 }> = ({ ang, pants, shoes, side }) => (
   <g transform={`rotate(${ang})`}>
