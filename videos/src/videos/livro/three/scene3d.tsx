@@ -13,7 +13,8 @@ import { InkPass, noInkFallback, NOINK } from "./ink";
 import { LensBlur } from "./lensblur";
 import { GradeEffect, GRADES, gradeFor } from "./grade";
 import { ctex, cloudHD, rng } from "./paint";
-import { buildPlaces, Place, PlaceName, PLACE_X } from "./places";
+import { buildPlaces, Place, PlaceName, PLACE_X, BOOK_MEADOW, BOOK_CAMP } from "./places";
+import { makeBook, poseBook, makeWolf, poseWolf, BookRig, WolfRig } from "./props";
 
 export const W3 = 1080, H3 = 1920;
 export type V3 = [number, number, number];
@@ -58,7 +59,7 @@ export const LIGHT: Record<LightName, Light> = {
 // ---------------- one camera per shot (index into Livro's SHOTS; local place coordinates) ----------------
 export type Cam3 = {
   place: PlaceName; light: LightName; pos: V3; look: V3; fov?: number; roll?: number; rate?: number;
-  az?: number; el?: number; focus?: V3; cInf?: number; fire?: boolean; slide?: V3;
+  az?: number; el?: number; focus?: V3; cInf?: number; fire?: boolean; slide?: V3; rel?: boolean;
 };
 const MEADOW_WIDE: Cam3 = { place: "meadow", light: "dawn", pos: [6.5, 1.5, 9.5], look: [14, 3.5, -40], fov: 48, az: -30, el: 10, cInf: 18, focus: [8, 1, 2] };
 const CLEAR_BLUR: Cam3 = { place: "clearing", light: "forest", pos: [0.5, 1.6, 7], look: [0, 1.2, -6], fov: 46, az: 160, el: 38, cInf: 18, focus: [0, 1, 4] };
@@ -66,33 +67,50 @@ const CAMP_BLUR: Cam3 = { place: "camp", light: "night", pos: [2.5, 1.3, 4.5], l
 export const CAM3: Record<number, Cam3> = {
   1: { place: "meadow", light: "dawn", pos: [2.6, 1.25, 9.5], look: [0.4, 3.0, 0], fov: 52, az: -125, el: 18, cInf: 9, focus: [0.15, 0.8, 0.85], rate: 0.004 },
   2: { place: "road", light: "day", pos: [0.6, 1.7, 22], look: [-1, 5, -60], fov: 42, az: 60, el: 38, cInf: 3, focus: [0, 1, 14], rate: 0.002 },
-  3: { place: "meadow", light: "dawn", pos: [1.95, 0.42, 2.25], look: [1.15, 0.0, 1.15], fov: 40, az: -60, el: 14, cInf: 18, focus: [1.15, 0.05, 1.2], rate: 0.004 },
-  4: { place: "meadow", light: "dawn", pos: [1.35, 1.0, 1.85], look: [1.15, 0.0, 1.15], fov: 34, az: -50, el: 14, cInf: 16, focus: [1.15, 0.05, 1.15], rate: 0.005 },
+  3: { place: "meadow", rel: true, light: "dawn", pos: [1.7, 0.55, 2.1], look: [1.15, 0.03, 1.2], fov: 38, az: 160, el: 40, cInf: 18, focus: [1.15, 0.05, 1.2], rate: 0.004 },
+  4: { place: "meadow", rel: true, light: "dawn", pos: [1.2, 0.72, 1.5], look: [1.15, 0.0, 1.18], fov: 36, az: 160, el: 40, cInf: 14, focus: [1.15, 0.03, 1.2], rate: 0.005 },
   5: { place: "road", light: "day", pos: [3.5, 1.45, 15], look: [8, 2.4, -10], fov: 46, az: 75, el: 40, cInf: 7, focus: [4, 1, 9], rate: 0.002 },
   7: { place: "meadow", light: "dawn", pos: [-1.2, 1.35, 4.6], look: [0.6, 1.2, 0.5], fov: 44, az: -25, el: 12, cInf: 14, focus: [0.35, 1.2, 1.6], rate: 0.003 },
-  8: { place: "meadow", light: "dawn", pos: [0.3, 1.25, 2.2], look: [1.15, 0.0, 1.15], fov: 38, az: -80, el: 14, cInf: 16, focus: [1.15, 0.05, 1.15], rate: 0.005 },
+  8: { place: "meadow", rel: true, light: "dawn", pos: [0.85, 0.8, 1.85], look: [1.15, 0.03, 1.2], fov: 38, az: 160, el: 40, cInf: 16, focus: [1.15, 0.05, 1.15], rate: 0.005 },
   9: MEADOW_WIDE, 10: { ...MEADOW_WIDE, look: [16, 3.0, -40] },
   11: { place: "meadow", light: "dawn", pos: [6.8, 1.45, 8.6], look: [9, 2.2, -10], fov: 46, az: -35, el: 10, cInf: 7, focus: [5, 1.2, 4.5], rate: 0.002 },
   12: { place: "meadow", light: "dawn", pos: [6.8, 1.45, 8.6], look: [9, 2.2, -10], fov: 46, az: -35, el: 10, cInf: 7, focus: [5, 1.2, 4.5], rate: 0.002 },
   13: { place: "trail", light: "forest", pos: [0.6, 1.6, 14], look: [0, 2.0, -20], fov: 46, az: 170, el: 40, cInf: 6, focus: [0.3, 1, 6], rate: 0.002 },
-  14: { place: "clearing", light: "forest", pos: [0.3, 1.5, 6.4], look: [0, 0.5, -1], fov: 46, az: 150, el: 40, cInf: 8, focus: [0, 0.4, 0], rate: 0.003 },
-  15: { place: "clearing", light: "forest", pos: [0.9, 0.55, 1.6], look: [0.2, 0.35, 0], fov: 40, az: 130, el: 40, cInf: 20, focus: [0.3, 0.4, 0.2], rate: 0.005 },
-  16: { place: "clearing", light: "forest", pos: [-3.2, 1.4, 4.6], look: [0.3, 1.0, -0.5], fov: 44, az: 110, el: 40, cInf: 10, focus: [-0.4, 1, 1.2], rate: 0.003 },
+  14: { place: "clearing", rel: true, light: "forest", pos: [-1.3, 1.0, 2.6], look: [-0.5, 0.28, 0], fov: 46, az: -120, el: 40, cInf: 8, focus: [0, 0.4, 0], rate: 0.003 },
+  15: { place: "clearing", rel: true, light: "forest", pos: [0.28, 0.82, 0.95], look: [-0.08, 0.55, 0.3], fov: 40, az: -120, el: 40, cInf: 16, focus: [-0.08, 0.55, 0.3], rate: 0.005 },
+  16: { place: "clearing", light: "forest", pos: [-3.2, 1.4, 4.6], look: [0.3, 1.0, -0.5], fov: 44, az: -120, el: 40, cInf: 10, focus: [-0.4, 1, 1.2], rate: 0.003 },
   17: CLEAR_BLUR, 18: CLEAR_BLUR, 19: { ...CLEAR_BLUR, pos: [-1.5, 1.4, 5], look: [1, 0.8, -4] },
   20: { place: "camp", light: "dusk", pos: [-2.4, 1.7, 6.5], look: [20, 2, -120], fov: 50, az: 15, el: 7, cInf: 12, focus: [0, 1.2, 2.2], rate: 0.003 },
   22: { place: "camp", light: "night", pos: [0.3, 1.0, 3.6], look: [0, 0.5, 0], fov: 42, az: 180, el: 14, cInf: 12, focus: [0, 0.4, 0], fire: true, rate: 0.004 },
   23: { place: "camp", light: "night", pos: [0.7, 1.0, 2.4], look: [0.1, 0.6, 0], fov: 40, az: 180, el: 16, cInf: 18, focus: [0.15, 0.7, 0.2], fire: true, rate: 0.004 },
   24: { place: "camp", light: "night", pos: [0.4, 1.3, 6.6], look: [-1.1, 0.8, 0.8], fov: 46, az: -70, el: 14, cInf: 9, focus: [-1.2, 0.8, 1.6], fire: true, rate: 0.002 },
-  25: CAMP_BLUR, 26: CAMP_BLUR, 27: { ...CAMP_BLUR, look: [0, 0.8, -2] }, 28: { ...CAMP_BLUR, look: [0.5, 0.8, -2] }, 29: CAMP_BLUR,
+  25: CAMP_BLUR, 26: CAMP_BLUR, 27: { ...CAMP_BLUR, look: [0, 0.8, -2] }, 28: { ...CAMP_BLUR, look: [0.5, 0.8, -2] },
+  29: { place: "camp", rel: true, light: "night", pos: [-0.72, 0.72, 2.5], look: [-1.0, 0.0, 1.9], fov: 40, az: 150, el: 20, cInf: 14, focus: [-1.0, 0.03, 1.9], fire: true, rate: 0.004 },
   30: { place: "camp", light: "night", pos: [2.2, 2.6, 4.6], look: [-0.6, 0.2, 0.6], fov: 44, az: -75, el: 16, cInf: 8, focus: [-0.8, 0.3, 1.2], fire: true, rate: 0.002 },
   31: { place: "camp", light: "night", pos: [-1.6, 1.6, 2.2], look: [50, 4, -190], fov: 50, az: 120, el: 14, cInf: 3, focus: [60, 10, -190], fire: true, rate: 0.0015 },
 };
 
+// ---------------- props per shot ----------------
+const ez = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+type BookState = { place: PlaceName; at: [number, number, number]; open: number; glow: number };
+export const propsAt = (i: number, lf: number) => {
+  const t = lf / 30, M = (open: number, glow: number): BookState => ({ place: "meadow", at: BOOK_MEADOW, open, glow });
+  const book: BookState | null = i === 1 ? M(0, 0.5) : i === 3 ? M(0, 0.6 + 0.4 * Math.sin(t * 4)) : i === 4 ? M(0, 0.15 + 0.85 * ez((t - 1.2) * 3))
+    : i === 8 ? M(0.05 + ez(t * 2.2), 1) : i === 29 ? { place: "camp", at: BOOK_CAMP, open: t < 0.6 ? 1 - ez(t * 2) : 0, glow: t < 0.6 ? 0.3 : 0.4 } : null;
+  const wolf = i >= 14 && i <= 16 || (i === 17 && t < 1.15);
+  const dagger = i === 14 || i === 15 || (i === 16 && t < 0.45);
+  const glint = i === 15 ? Math.min(1, Math.max(0, (t - 0.8) * 2)) : 0;
+  return { book, wolf, dagger, glint };
+};
+
+let PLACES: Record<PlaceName, Place> | null = null;
+function places() { return (PLACES ??= buildPlaces()); }
+
 // ---------------- camera at frame ----------------
 const fovDolly = (fov: number, lf: number, rate: number) => (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.exp(-rate * lf));
 export const camAt = (i: number, lf: number) => {
-  const c = CAM3[i], ox = PLACE_X[c.place];
-  const pos: V3 = [c.pos[0] + ox, c.pos[1], c.pos[2]], look: V3 = [c.look[0] + ox, c.look[1], c.look[2]];
+  const c = CAM3[i], ox = PLACE_X[c.place], gy = c.rel ? places()[c.place].ground(c.look[0], c.look[2]) : 0;
+  const pos: V3 = [c.pos[0] + ox, c.pos[1] + gy, c.pos[2]], look: V3 = [c.look[0] + ox, c.look[1] + gy, c.look[2]];
   return { pos, look, fov: fovDolly(c.fov ?? 44, lf, c.rate ?? 0.0025), roll: c.roll ?? 0 };
 };
 const pcam = new THREE.PerspectiveCamera(40, W3 / H3, 0.1, 3000), pv = new THREE.Vector3();
@@ -109,8 +127,7 @@ export const project = (i: number, lf: number, p: V3): [number, number, number] 
   return [(pv.x * 0.5 + 0.5) * W3, (-pv.y * 0.5 + 0.5) * H3, d];
 };
 /** puppet pin: feet at ground point p (y taken from the place's ground), height hm metres -> {x, y, s} for <Puppet> */
-let PLACES: Record<PlaceName, Place> | null = null;
-const places = () => (PLACES ??= buildPlaces());
+
 export const groundY = (i: number, x: number, z: number) => places()[CAM3[i].place].ground(x, z);
 export const pin = (i: number, lf: number, x: number, z: number, hm = 1.75, dy = 0) => {
   const y = groundY(i, x, z) + dy, [sx, sy] = project(i, lf, [x, y, z]), [, ty] = project(i, lf, [x, y + hm, z]);
@@ -137,6 +154,7 @@ export class World {
   private fog = new THREE.Fog("#fff", 30, 400);
   private disc: THREE.Sprite; private moon: THREE.Sprite; private stars: THREE.Points;
   private clouds: THREE.Mesh[] = [];
+  private book: BookRig = makeBook(); private wolf: WolfRig = makeWolf();
   constructor() {
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
@@ -165,6 +183,8 @@ export class World {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
     R.add(this.sun, this.sun.target, this.hemi);
     for (const p of Object.values(this.places)) R.add(p.group);
+    const cl = this.places.clearing;
+    this.wolf.root.position.set(0, cl.ground(0, 0), 0); cl.group.add(this.wolf.root);
   }
   update(i: number, lf: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, f: number) {
     const c = CAM3[i], L = LIGHT[c.light], ox = PLACE_X[c.place];
@@ -174,7 +194,7 @@ export class World {
     const fwd = new THREE.Vector3(c.look[0] - c.pos[0], 0, c.look[2] - c.pos[2]).normalize(), right = new THREE.Vector3(-fwd.z, 0, fwd.x);
     const az = THREE.MathUtils.degToRad(c.az ?? 60), el = THREE.MathUtils.degToRad(c.el ?? 35);
     const dir = fwd.clone().multiplyScalar(Math.cos(az)).addScaledVector(right, Math.sin(az)).normalize().multiplyScalar(Math.cos(el)).setY(Math.sin(el));
-    const focus = new THREE.Vector3(...(c.focus ?? c.look)).add(new THREE.Vector3(ox, 0, 0));
+    const focus = new THREE.Vector3(...(c.focus ?? c.look)).add(new THREE.Vector3(ox, c.rel ? this.places[c.place].ground(c.look[0], c.look[2]) : 0, 0));
     const dist = cam.position.distanceTo(focus), Rr = THREE.MathUtils.clamp(dist * 1.2 + 8, 12, 60);
     this.sun.position.copy(focus).addScaledVector(dir, 200); this.sun.target.position.copy(focus); this.sun.target.updateMatrixWorld();
     const sc = this.sun.shadow.camera; sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 10; sc.far = 500; sc.updateProjectionMatrix();
@@ -201,6 +221,19 @@ export class World {
     const P = this.places[c.place];
     for (const a of P.anim) a(f, cam);
     const fire = P.group.getObjectByName("fire"); if (fire) fire.visible = !!c.fire;
+    // story props
+    const st = propsAt(i, lf);
+    this.book.root.visible = !!st.book;
+    if (st.book) {
+      const BP = this.places[st.book.place], [bx, bz, br] = st.book.at;
+      if (this.book.root.parent !== BP.group) BP.group.add(this.book.root);
+      this.book.root.position.set(bx, BP.ground(bx, bz) + 0.005, bz); this.book.root.rotation.set(0, br, 0);
+      this.book.root.updateMatrixWorld(true);
+      poseBook(this.book, st.book.open, st.book.glow, cam);
+    }
+    this.wolf.root.visible = st.wolf;
+    this.wolf.root.updateMatrixWorld(true);
+    poseWolf(this.wolf, f, st.dagger, st.glint, cam);
     return focus;
   }
 }

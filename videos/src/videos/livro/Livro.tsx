@@ -67,11 +67,10 @@ const SHOTS: Shot[] = [
       <Pup key={x} look={i ? KNIGHT2 : KNIGHT} f={f} x={a.x} y={a.y} s={a.s} e="fechado" seed={i + 4} pose={walkPose(t + i)}
         prop={<g><path d="M0 40 v-420" stroke="#6a4428" strokeWidth={14} /><path d="M0 -380 h120 l-30 40 l30 40 h-120z" fill={i ? "#2f5a9a" : "#9a2f2f"} /></g>} />); })}</Lit>) },
   // 4 "Do lado dele, um livro."
-  { a: 4.62, C: ({ t, lf }) => { const a = pin(3, lf, 1.15, 1.2, 1, 0.03); return (<Lit i={3}>
-    <Book x={a.x} y={a.y - a.s * 130} s={a.s * 1000 / 2000} rot={-8} glow={0.6 + 0.4 * Math.sin(t * 4)} /></Lit>); } },
+  { a: 4.62, C: () => null },
   // 5 "Na capa, um número: menos um."
-  { a: 6.31, C: ({ t, lf }) => (<><Book x={540} y={1000} s={2.3 * (1 + 0.04 * lf / 60)} glow={0.15 + 0.85 * ease(cl((t - 1.2) * 3))} />
-    {t > 1.2 && <Sparkles x={500} y={980} k={cl((t - 1.2) * 1.6)} r={380} c="#bff6ff" />}</>) },
+  { a: 6.31, C: ({ t, lf }) => { const a = pin(4, lf, 1.15, 1.2, 1, 0.03); return (<>
+    {t > 1.2 && <Sparkles x={a.x} y={a.y} k={cl((t - 1.2) * 1.6)} r={380} c="#bff6ff" />}</>); } },
   // 6 "Aqui, todo mundo que desperta a magia ganha um livro." — people with their glowing books
   { a: 8.45, C: ({ f, lf }) => (<Lit i={5}>
     {([["camponesB", 2.3, 10.6, "3"], ["camponesA", 4.0, 9.6, "7"], ["camponesC", 5.9, 10.2, "1"]] as const).map(([k, x, z, n], i) => { const a = pin(5, lf, x, z); return (
@@ -91,8 +90,7 @@ const SHOTS: Shot[] = [
     <Pup f={f} x={a.x} y={a.y} s={a.s} e={t < 0.8 ? "duvida" : "susto"} pose={{ armR: [20, 110] }}
       prop={<g transform="translate(20,-40)"><Book x={0} y={0} s={0.42} glow={1} /></g>} /></Lit>); } },
   // 9 "Ele abriu." — light from the pages
-  { a: 14.89, C: ({ t, lf }) => { const a = pin(8, lf, 1.15, 1.15, 1, 0.03); return (<><Book x={a.x} y={a.y - a.s * 120} s={a.s * 1000 / 1500} open={0.05 + ease(cl(t * 2.2))} />
-    {t > 0.35 && <circle cx={540} cy={1000} r={900} fill="#dff8ff" opacity={0.5 * cl(1 - (t - 0.35) * 1.6)} />}</>); } },
+  { a: 14.89, C: ({ t }) => (<>{t > 0.35 && <circle cx={540} cy={1000} r={900} fill="#dff8ff" opacity={0.22 * cl(1 - (t - 0.35) * 1.6)} />}</>) },
   // 10 "Habilidade inicial desbloqueada: Bolsa Mágica."
   { a: 16.01, C: ({ t }) => (<><Panel title="HABILIDADE INICIAL" pop={pop(t)}>
     <T x={450} y={250} s={70} c="#7fd8ff">DESBLOQUEADA!</T>
@@ -118,15 +116,13 @@ const SHOTS: Shot[] = [
   { a: 24.4, C: ({ f, t, lf }) => { const a = pin(13, lf, -0.2 + t * 0.15, 7.5 - t * 1.1); return (<Lit i={13}>
     <Pup f={f} x={a.x} y={a.y} s={a.s} e="neutro" pose={walkPose(t)} flip /></Lit>); } },
   // 15 "...um lobo." — knocked out, a dagger in its side
-  { a: 25.7, C: ({ lf }) => { const a = pin(14, lf, 0, 0.3, 1); return (<Lit i={14}><Wolf x={a.x} y={a.y} s={a.s * 1000 / 560} /></Lit>); } },
+  { a: 25.7, C: () => null },
   // 16 "Com uma adaga cravada." — the dagger, close
-  { a: 26.59, push: [540, 900, 0.06], C: ({ t }) => (<Lit i={15}>
-    <Dagger x={560} y={1150} s={2.8} rot={170} glint={cl((t - 0.8) * 2)} /></Lit>) },
+  { a: 26.59, C: () => null },
   // 17 "André puxou a adaga."
-  { a: 28.3, C: ({ f, t, lf }) => { const a = pin(16, lf, -0.6, 1.4), w = pin(16, lf, 0.6, -0.4, 1); return (<Lit i={16}>
-    <Wolf x={w.x} y={w.y} s={w.s * 1000 / 560} dagger={t < 0.45} />
+  { a: 28.3, C: ({ f, t, lf }) => { const a = pin(16, lf, -0.6, 1.4); return (<Lit i={16}>
     <Pup f={f} x={a.x} y={a.y} s={a.s} e={t < 0.5 ? "fechado" : "feliz"}
-      pose={{ armR: [40 + 110 * ease(cl((t - 0.3) * 4)), 10], lean: -2 }} prop={<Dagger x={0} y={-10} s={0.7} glint={cl((t - 0.7) * 2)} />} /></Lit>); } },
+      pose={{ armR: [40 + 110 * ease(cl((t - 0.3) * 4)), 10], lean: -2 }} prop={t >= 0.45 ? <Dagger x={0} y={-10} s={0.7} glint={cl((t - 0.7) * 2)} /> : undefined} /></Lit>); } },
   // 18 "Esfolar?" "Sim."
   { a: 30.04, C: ({ t }) => {
     const yes = t > 1.15;
@@ -204,9 +200,7 @@ const SHOTS: Shot[] = [
         <T x={x as number} y={680} s={60} c="#F5B935">{(k as string).toUpperCase()}</T></g>;
     })}</Panel></>) },
   // 30 "André fechou o livro."
-  { a: 54.84, push: [540, 1000, 0.05], C: ({ t }) => (<>
-    {t < 0.6 ? <Book x={540} y={1050} s={1.6} open={1 - ease(cl(t * 2))} /> : <Book x={540} y={1050} s={1.1} glow={0.4} />}
-</>) },
+  { a: 54.84, C: () => null },
   // 31 "E dormiu."
   { a: 56.49, C: ({ f, lf }) => { const a = pin(30, lf, -1.0, 1.3, 1.75, 0.12); return (<Lit i={30}>
     <Lying f={f} x={a.x} y={a.y} s={a.s} closed /></Lit>); } },

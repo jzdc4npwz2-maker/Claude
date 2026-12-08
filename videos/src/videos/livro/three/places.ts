@@ -11,6 +11,8 @@ import { barkMat, Batch, V, U, R, at, fbm, noise3, paint, flat, col, vcol, lumpy
 import { rng, ctex, rep, facadeHD, roofHD } from "./paint";
 import { NOINK } from "./ink";
 
+/** where the 3D props lie (local place coordinates) */
+export const BOOK_MEADOW: [number, number, number] = [1.15, 1.2, -0.35], BOOK_CAMP: [number, number, number] = [-1.0, 1.9, 0.5];
 export type PlaceName = "meadow" | "road" | "trail" | "clearing" | "camp";
 export const PLACE_X: Record<PlaceName, number> = { meadow: 0, road: 3000, trail: 6000, clearing: 9000, camp: 12000 };
 export type Place = { name: PlaceName; group: THREE.Group; ground: (x: number, z: number) => number; anim: ((f: number, cam: THREE.Camera) => void)[] };
@@ -268,10 +270,11 @@ const meadow = (): Place => {
   mountains(b, [[-160, -520, 140, 190], [40, -560, 170, 240], [230, -500, 130, 170], [380, -600, 190, 260], [-360, -600, 160, 200]]);
   anim.push(flags(G, [[120 + 2.7, h(120, -210) + 26, -212.7, "#c23a34"]]));
   // ground cover
-  scatter(G, tuftGeo(), grassMat(), 9000, [-14, 18, -14, 16], h, (x, z) => (Math.hypot(x, z) < 1.0 ? 0 : 0.9), 21, [0.9, 1.6], NOINK);
+  scatter(G, tuftGeo(), grassMat(), 9000, [-14, 18, -14, 16], h, (x, z) => (Math.hypot(x, z) < 1.0 || Math.hypot(x - BOOK_MEADOW[0] - 0.15, z - BOOK_MEADOW[1] - 0.35) < 1.0 ? 0 : 0.9), 21, [0.9, 1.6], NOINK);
+  scatter(G, tuftGeo(), grassMat(), 900, [0, 2.4, 0, 2.8], h, (x, z) => { const d = Math.hypot(x - BOOK_MEADOW[0] - 0.15, z - BOOK_MEADOW[1] - 0.35); return d < 1.0 && Math.hypot(x - BOOK_MEADOW[0], z - BOOK_MEADOW[1]) > 0.22 ? 1 : 0; }, 24, [0.3, 0.5], NOINK);
   scatter(G, tuftGeo(["#3a6a28", "#6fa040", "#c8e078"]), grassMat(), 7000, [-40, 60, -60, 30], h, (x, z) => (Math.abs(x) < 14 && z > -14 && z < 16 ? 0 : 0.8), 22, [1.2, 2.0], NOINK);
   for (const [c, n, s] of [["#f8f4ea", 900, 31], ["#f4d24a", 700, 32], ["#e98fb4", 450, 33], ["#8fb4f4", 350, 34]] as const)
-    scatter(G, flowerGeo(c), grassMat(), n, [-16, 22, -24, 16], h, (x, z) => 0.3 + 0.7 * Math.max(0, noise3(x * 0.15 + s, 0, z * 0.15)), s, [0.9, 1.3], NOINK);
+    scatter(G, flowerGeo(c), grassMat(), n, [-16, 22, -24, 16], h, (x, z) => (Math.hypot(x - BOOK_MEADOW[0] - 0.15, z - BOOK_MEADOW[1] - 0.35) < 1.1 ? 0 : 0.3 + 0.7 * Math.max(0, noise3(x * 0.15 + s, 0, z * 0.15))), s, [0.9, 1.3], NOINK);
   for (let i = 0; i < 12; i++) { const x = U(r, -10, 6), z = U(r, -8, 4); if (Math.hypot(x, z) > 2.5) fern(soft, x, h(x, z), z, U(r, 0.6, 0.9), 600 + i); }
   anim.push(mist(G, [[60, h(60, -80) + 2, -80, 120], [140, 2, -140, 160], [-20, h(-20, -60) + 1.5, -60, 90], [220, 0, -230, 220]], "#fff1dc", 0.55));
   anim.push(motes(G, V(0, 0.3, 1), [6, 3, 5], 26, "#ffe7a8", 0.07, 3));
@@ -379,8 +382,9 @@ const clearing = (): Place => {
   for (let i = 0; i < 6; i++) { const x = U(r, 3, 6), z = U(r, -3.5, 0.5); mushroom(b, x, h(x, z), z, U(r, 0.5, 0.9), 1750 + i, false); }
   for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = U(r, 4.5, 14), x = Math.cos(a) * d, z = Math.sin(a) * d - 2; if (!(z > 3 && Math.abs(x) < 4)) fern(soft, x, h(x, z), z, U(r, 0.8, 1.4), 1800 + i); }
   for (let i = 0; i < 12; i++) { const a = r() * 6.28, d = U(r, 7, 12), x = Math.cos(a) * d, z = Math.sin(a) * d - 3; if (!(z > 4 && Math.abs(x) < 5)) bush(b, x, h(x, z), z, U(r, 0.9, 1.4), 1900 + i, LEAF.forest, r() < 0.5); }
-  scatter(G, tuftGeo(["#1f3f1a", "#3f7a2a", "#8fc054"]), grassMat(), 7000, [-16, 16, -16, 14], h, (x, z) => (Math.hypot(x, z) < 2.6 ? 0.15 : 0.8), 71, [0.9, 1.6], NOINK);
-  scatter(G, flowerGeo("#c8b4f4", "#f4e0a0"), grassMat(), 220, [-10, 10, -10, 8], h, () => 0.5, 72, [0.8, 1.1], NOINK);
+  scatter(G, tuftGeo(["#1f3f1a", "#3f7a2a", "#8fc054"]), grassMat(), 7000, [-16, 16, -16, 14], h, (x, z) => (x > -1.8 && x < 1.4 && z > -0.8 && z < 3.2 ? 0 : Math.hypot(x, z) < 2.6 ? 0.15 : 0.8), 71, [0.9, 1.6], NOINK);
+  scatter(G, tuftGeo(["#1f3f1a", "#3f7a2a", "#8fc054"]), grassMat(), 700, [-1.8, 1.4, -0.8, 3.2], h, (x, z) => (Math.abs(x + 0.1) < 1.2 && Math.abs(z) < 0.6 ? 0 : 1), 73, [0.3, 0.55], NOINK);
+  scatter(G, flowerGeo("#c8b4f4", "#f4e0a0"), grassMat(), 220, [-10, 10, -10, 8], h, (x, z) => (x > -1.8 && x < 1.4 && z > -0.8 && z < 3.2 ? 0 : 0.5), 72, [0.8, 1.1], NOINK);
   anim.push(rays(G, [[1, 8, -2, 4.2, 20], [-2.5, 8, -5, 2.4, 18], [4, 9, -8, 2.8, 20]], "#fff0c0", 0.2));
   anim.push(motes(G, V(0, 0.4, -1), [5, 4, 5], 34, "#fff4c4", 0.06, 9));
   b.build(G); soft.build(G, false, NOINK);
@@ -422,7 +426,7 @@ const camp = (): Place => {
   castle(b, 60, h(60, -190) - 1, -190, 1.0);
   mountains(b, [[-180, -520, 150, 210], [60, -600, 200, 300], [280, -540, 150, 200]]);
   for (let i = 0; i < 8; i++) { const x = U(r, -10, 10), z = U(r, -9, 5); if (Math.hypot(x, z) > 3.5) fern(soft, x, h(x, z), z, U(r, 0.7, 1.0), 2300 + i); }
-  scatter(G, tuftGeo(), grassMat(), 7000, [-16, 16, -9, 16], h, (x, z) => (Math.hypot(x, z) < 2.6 ? 0 : 0.85), 81, [0.9, 1.6], NOINK);
+  scatter(G, tuftGeo(), grassMat(), 7000, [-16, 16, -9, 16], h, (x, z) => (Math.hypot(x, z) < 2.6 || Math.hypot(x - BOOK_CAMP[0], z - BOOK_CAMP[1]) < 0.35 ? 0 : 0.85), 81, [0.9, 1.6], NOINK);
   scatter(G, flowerGeo("#f8f4ea"), grassMat(), 300, [-10, 10, -10, 10], h, (x, z) => (Math.hypot(x, z) > 3 ? 0.5 : 0), 82, [0.9, 1.2], NOINK);
   // fire: three flickering flame cards + a glow, embers (visibility set per shot by the world)
   const fire = new THREE.Group(); fire.name = "fire"; fire.position.set(0, h(0, 0) + 0.1, 0); G.add(fire);
