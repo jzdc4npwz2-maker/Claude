@@ -1,0 +1,7 @@
+PASTA "O Livro -1"
+
+1. Extraia o ZIP onde quiser (ex.: Documentos).
+2. Abra a pasta "O Livro -1" e de dois cliques em ATIVAR_ICONE.bat.
+   Se o Windows avisar, clique em "Mais informacoes" > "Executar assim mesmo".
+   (Ou: botao direito na pasta > Propriedades > Personalizar > Alterar icone > Procurar > icone_andre.ico)
+3. Ep01_Bolsa_Magica tem os videos, a capa e o POSTAR.md com os textos.
