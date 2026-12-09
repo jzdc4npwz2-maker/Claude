@@ -8,6 +8,7 @@ import { EscudeiroShort, EscudeiroBG, ESC_FRAMES } from "./videos/escudeiro/Escu
 import { VasaShort, VASA_FRAMES } from "./videos/vasa/Vasa";
 import { CoroaShort, CoroaBG, COROA_FRAMES } from "./videos/coroa/Coroa";
 import { LivroShort, LIVRO_FRAMES } from "./videos/livro/Livro";
+import { LivroCapa } from "./videos/livro/Capa";
 import { MedievalShort, MEDIEVAL_FRAMES } from "./videos/medieval/Medieval";
 import { DiarioShort, DiarioBG, DIARIO_FRAMES } from "./videos/diario/Diario";
 // Cada desenho novo: copie templates/pisa/ para src/videos/<nome>/, renomeie e registre aqui.
@@ -28,5 +29,6 @@ export const Root: React.FC = () => (
     <Composition id="VasaShort" component={VasaShort} durationInFrames={VASA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MedievalEp1" component={MedievalShort} durationInFrames={MEDIEVAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="LivroEp1" component={LivroShort} durationInFrames={LIVRO_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="LivroEp1Capa" component={LivroCapa} durationInFrames={1} fps={30} width={1080} height={1920} />
   </>
 );

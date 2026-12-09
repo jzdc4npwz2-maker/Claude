@@ -224,7 +224,8 @@ const TOP: [number, number][] = [[1.76, 2.9], [2.91, 4.6], [24.4, 25.7], [33.95,
 export const CARDS = buildCards((words as { words: Word[] }).words.map((w) => ({ ...w, w: w.w.replace(/\.\.\.$/, "") })), KEYS, TOP);
 
 export const LivroShort: React.FC<{ silent?: boolean }> = ({ silent }) => {
-  const bgMode = (getInputProps() as { bg?: string }).bg ?? "live";
+  const ip = getInputProps() as { bg?: string; nocap?: boolean };
+  const bgMode = ip.bg ?? "live";
   useCaptionFont();
   const f = useCurrentFrame(), t = f / FPS;
   let i = SHOTS.length - 1;
@@ -247,7 +248,7 @@ export const LivroShort: React.FC<{ silent?: boolean }> = ({ silent }) => {
         {flash > 0 && <rect width={W} height={H} fill="#fff" opacity={flash} />}
         {endFade > 0 && <rect width={W} height={H} fill="#000" opacity={endFade} />}
       </svg>
-      <Captions cards={CARDS} fps={FPS} />
+      {!ip.nocap && <Captions cards={CARDS} fps={FPS} />}
     </AbsoluteFill>
   );
 };
